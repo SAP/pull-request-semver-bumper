@@ -49957,12 +49957,12 @@ function dist_o(n) {
 
 ;// CONCATENATED MODULE: ./node_modules/@simple-git/argv-parser/dist/index.mjs
 
-function* L(e, t) {
+function* F(e, t) {
   const n = t === "global";
   for (const o of e)
     o.isGlobal === n && (yield o);
 }
-const K = /* @__PURE__ */ new Set([
+const W = /* @__PURE__ */ new Set([
   "--add",
   "--edit",
   "--remove-section",
@@ -49971,7 +49971,7 @@ const K = /* @__PURE__ */ new Set([
   "--unset",
   "--unset-all",
   "-e"
-]), I = /* @__PURE__ */ new Set([
+]), K = /* @__PURE__ */ new Set([
   "--get",
   "--get-all",
   "--get-color",
@@ -49987,17 +49987,17 @@ const K = /* @__PURE__ */ new Set([
   "set",
   "unset"
 ]), D = /* @__PURE__ */ new Set(["get", "get-color", "get-colorbool", "list"]);
-function B(e, t) {
-  for (const { name: o } of L(e, "task")) {
+function I(e, t) {
+  for (const { name: o } of F(e, "task")) {
+    if (W.has(o))
+      return v(!0, t, o === "--rename-section");
     if (K.has(o))
-      return w(!0, t, o === "--rename-section");
-    if (I.has(o))
-      return w(!1, t);
+      return v(!1, t);
   }
   const n = t.at(0)?.toLowerCase();
-  return n === void 0 ? null : j.has(n) ? w(!0, t.slice(1), n === "rename-section") : D.has(n) ? w(!1, t.slice(1)) : t.length === 1 ? w(!1, t) : w(!0, t);
+  return n === void 0 ? null : j.has(n) ? v(!0, t.slice(1), n === "rename-section") : D.has(n) ? v(!1, t.slice(1)) : t.length === 1 ? v(!1, t) : v(!0, t);
 }
-function w(e = !1, t = [], n = !1) {
+function v(e = !1, t = [], n = !1) {
   const o = t.at(0)?.toLowerCase();
   return o === void 0 ? null : {
     isWrite: e,
@@ -50007,7 +50007,7 @@ function w(e = !1, t = [], n = !1) {
     rename: n
   };
 }
-function V(e, t) {
+function B(e, t) {
   return t.isWrite && t.value !== void 0 ? {
     scope: e,
     key: t.key,
@@ -50015,15 +50015,15 @@ function V(e, t) {
     rename: t.rename
   } : { key: t.key, scope: e };
 }
-function q(e) {
+function V(e) {
   const t = e?.indexOf("=") || -1;
   return !e || t < 0 ? null : {
     key: e.slice(0, t).trim().toLowerCase(),
     value: e.slice(t + 1)
   };
 }
-function z(e) {
-  for (const { name: t } of L(e, "task"))
+function q(e) {
+  for (const { name: t } of F(e, "task"))
     switch (t) {
       case "--global":
         return "global";
@@ -50039,7 +50039,7 @@ function z(e) {
     }
   return "local";
 }
-function Y({ name: e }) {
+function z({ name: e }) {
   if (e === "-c" || e === "--config")
     return "inline";
   if (e === "--config-env")
@@ -50047,37 +50047,32 @@ function Y({ name: e }) {
 }
 function* H(e) {
   for (const t of e) {
-    const n = Y(t), o = n && q(t.value);
+    const n = z(t), o = n && V(t.value);
     o && (yield {
       ...o,
       scope: n
     });
   }
 }
-function J(e, t, n) {
+function Y(e, t, n) {
   const o = {
     read: [],
     write: [...H(t)]
   };
-  return e === "config" && X(
+  return e === "config" && J(
     o,
-    z(t),
-    B(t, n)
+    q(t),
+    I(t, n)
   ), o;
 }
-function X(e, t, n) {
+function J(e, t, n) {
   if (n === null)
     return;
-  const o = V(t, n);
+  const o = B(t, n);
   n.isWrite ? e.write.push(o) : e.read.push(o);
 }
-const R = {
+const S = {
   short: /* @__PURE__ */ new Map([
-    ["c", !0]
-    //  -c <k=v>    set config key for this invocation
-  ])
-}, S = {
-  short: new Map([
     ["C", !0],
     //  -C <path>   change working directory
     ["P", !1],
@@ -50088,7 +50083,8 @@ const R = {
     // -p          paginate
     ["v", !1],
     // -v          version
-    ...R.short.entries()
+    ["c", !0]
+    //  -c <k=v>    set config key for this invocation
   ]),
   long: /* @__PURE__ */ new Set([
     "attr-source",
@@ -50100,11 +50096,20 @@ const R = {
     "super-prefix",
     "work-tree"
   ])
-}, Q = {
+}, X = {
+  archive: {
+    short: /* @__PURE__ */ new Map([
+      ["c", !1]
+      // no `-c` of its own, with `--remote` unknown options are sent to the remote
+    ]),
+    long: /* @__PURE__ */ new Set()
+  },
   clone: {
     short: /* @__PURE__ */ new Map([
       ["b", !0],
       // -b <branch>
+      ["c", !0],
+      // -c <k=v>        set config key in the new repository
       ["j", !0],
       // -j <n>          parallel jobs
       ["l", !1],
@@ -50148,13 +50153,50 @@ const R = {
     ]),
     long: /* @__PURE__ */ new Set(["blob", "comment", "default", "file", "type", "value"])
   },
+  difftool: {
+    short: /* @__PURE__ */ new Map([
+      ["d", !1],
+      // -d dir-diff
+      ["g", !1],
+      // -g gui
+      ["h", !1],
+      // -h help
+      ["t", !0],
+      // -t <tool>
+      ["x", !0],
+      // -x <command>
+      ["y", !1]
+      // -y no-prompt
+    ]),
+    long: /* @__PURE__ */ new Set(["extcmd", "tool"])
+  },
   fetch: {
     short: /* @__PURE__ */ new Map(),
     long: /* @__PURE__ */ new Set(["upload-pack"])
   },
+  grep: {
+    short: /* @__PURE__ */ new Map([
+      ["c", !1]
+      // -c  count
+    ]),
+    long: /* @__PURE__ */ new Set()
+  },
   init: {
     short: /* @__PURE__ */ new Map(),
     long: /* @__PURE__ */ new Set(["template"])
+  },
+  notes: {
+    short: /* @__PURE__ */ new Map([
+      ["C", !0],
+      // -C <object>  reuse message
+      ["F", !0],
+      // -F <file>    read message from file
+      ["c", !0],
+      // -c <object>  reedit message
+      ["m", !0]
+      // -m <msg>
+    ]),
+    long: /* @__PURE__ */ new Set(["file", "message", "reedit-message", "reuse-message"])
   },
   pull: {
     short: /* @__PURE__ */ new Map(),
@@ -50190,16 +50232,29 @@ const R = {
       // -x <cmd>      exec
     ]),
     long: /* @__PURE__ */ new Set(["exec", "onto", "strategy", "strategy-option"])
+  },
+  "send-email": {
+    short: /* @__PURE__ */ new Map(),
+    long: /* @__PURE__ */ new Set(["cc-cmd", "header-cmd", "sendmail-cmd", "to-cmd"])
+  },
+  switch: {
+    short: /* @__PURE__ */ new Map([
+      ["C", !0],
+      // -C <branch>  force create
+      ["c", !0]
+      // -c <branch>  create
+    ]),
+    long: /* @__PURE__ */ new Set(["create", "force-create", "orphan"])
   }
-}, Z = { short: /* @__PURE__ */ new Map(), long: /* @__PURE__ */ new Set() };
-function ee(e) {
-  const t = Q[e ?? ""] ?? Z;
+}, Q = { short: /* @__PURE__ */ new Map(), long: /* @__PURE__ */ new Set() };
+function Z(e) {
+  const t = X[e ?? ""] ?? Q;
   return {
-    short: new Map([...R.short.entries(), ...t.short.entries()]),
+    short: new Map([["c", !1], ...t.short.entries()]),
     long: t.long
   };
 }
-function F(e, t = S) {
+function L(e, t = S) {
   if (e.startsWith("--")) {
     const n = e.indexOf("=");
     if (n > 2)
@@ -50211,56 +50266,56 @@ function F(e, t = S) {
     const n = e.charAt(1), o = t.short.get(n);
     return [{ name: e, needsNext: o === !0 }];
   }
-  return te(e, t.short);
+  return ee(e, t.short);
 }
-function te(e, t) {
+function ee(e, t) {
   const n = e.slice(1).split(""), o = [];
   for (let a = 0; a < n.length; a++) {
     const s = n[a], r = t.get(s);
     if (r === void 0)
       return [{ name: e, needsNext: !1 }];
     if (r) {
-      const f = n.slice(a + 1).join("");
-      if (f && ![...f].every((v) => t.has(v)))
-        return o.push({ name: `-${s}`, value: f, needsNext: !1 }), o;
+      const u = n.slice(a + 1).join("");
+      if (u && ![...u].every((w) => t.has(w)))
+        return o.push({ name: `-${s}`, value: u, needsNext: !1 }), o;
     }
     o.push({ name: `-${s}`, needsNext: r });
   }
   return o;
 }
-function ne(e, t = []) {
+function te(e, t = []) {
   let n = 0;
   for (; n < e.length; ) {
     const o = String(e[n]);
     if (!o.startsWith("-") || o.length < 2) break;
-    const a = F(o);
+    const a = L(o);
     let s = n + 1;
     for (const r of a) {
-      const f = {
+      const u = {
         name: r.name,
         value: r.value,
         absorbedNext: !1,
         isGlobal: !0
       };
-      r.needsNext && f.value === void 0 && s < e.length && (f.value = String(e[s]), f.absorbedNext = !0, s++), t.push(f);
+      r.needsNext && u.value === void 0 && s < e.length && (u.value = String(e[s]), u.absorbedNext = !0, s++), t.push(u);
     }
     n = s;
   }
   return { flags: t, taskIndex: n };
 }
-function oe(e, t, n = []) {
-  const o = ee(t), a = [], s = [];
+function ne(e, t, n = []) {
+  const o = Z(t), a = [], s = [];
   let r = 0;
   for (; r < e.length; ) {
-    const f = e[r];
-    if (dist_r(f)) {
-      s.push(...dist_o(f)), r++;
+    const u = e[r];
+    if (dist_r(u)) {
+      s.push(...dist_o(u)), r++;
       continue;
     }
-    const p = String(f);
+    const p = String(u);
     if (p === "--") {
-      for (let i = r + 1; i < e.length; i++) {
-        const d = e[i];
+      for (let c = r + 1; c < e.length; c++) {
+        const d = e[c];
         dist_r(d) ? s.push(...dist_o(d)) : s.push(String(d));
       }
       break;
@@ -50269,20 +50324,23 @@ function oe(e, t, n = []) {
       a.push(p), r++;
       continue;
     }
-    const v = F(p, o);
+    const w = L(p, o);
     let h = r + 1;
-    for (const i of v) {
+    for (const c of w) {
       const d = {
-        name: i.name,
-        value: i.value,
+        name: c.name,
+        value: c.value,
         absorbedNext: !1,
         isGlobal: !1
       };
-      i.needsNext && d.value === void 0 && h < e.length && !dist_r(e[h]) && (d.value = String(e[h]), d.absorbedNext = !0, h++), n.push(d);
+      c.needsNext && d.value === void 0 && h < e.length && !dist_r(e[h]) ? (d.value = String(e[h]), d.absorbedNext = !0, h++) : oe(c, d, e[h]) && (d.value = String(e[h])), n.push(d);
     }
     r = h;
   }
   return { flags: n, positionals: a, pathspecs: s };
+}
+function oe(e, t, n) {
+  return e.name === "-c" && !e.needsNext && t.value === void 0 && typeof n == "string" && !n.startsWith("-") && n.includes("=");
 }
 function* ae({
   write: e
@@ -50305,7 +50363,7 @@ function* ae({
     }
   }
 }
-function u(e, t, n = String(e), o = "default") {
+function i(e, t, n = String(e), o = "default") {
   const a = typeof e == "string" ? new RegExp(`\\s*${e.toLowerCase()}`) : e;
   return function(r) {
     if (a.test(r))
@@ -50317,57 +50375,59 @@ function u(e, t, n = String(e), o = "default") {
       };
   };
 }
-function c(e, t) {
+function f(e, t) {
   const n = new RegExp(`\\s*${e.toLowerCase().replace(/\./g, "(..+)?.")}`);
-  return u(n, t, e);
+  return i(n, t, e);
 }
 const se = /^sendemail\.(.+\.)?(sendmailcmd|tocmd|cccmd|headercmd|smtpserver|smtpserveroption|smtpsslcertpath|smtpsslclientcert|smtpsslclientkey|aliasesfile|mailmap\.file)$/, re = /^imap\.(tunnel|host|sslverify)$/, le = /^instaweb\.(httpd|modulepath|gitwebdir)$/, ie = /^(browser|man)\..+\.(path|cmd)$/, ce = /^gpg\.(ssh\.(allowedsignersfile|revocationfile)|mintrustlevel)$/, fe = [
-  u(se, "allowUnsafeSendEmailConfig", "sendemail.*"),
-  u(re, "allowUnsafeSendEmailConfig", "imap.*"),
-  u(le, "allowUnsafeWebServerConfig", "instaweb.*"),
-  u(ie, "allowUnsafeBrowser", "browser.* / man.*"),
-  u(ce, "allowUnsafeSignatureTrust", "gpg.* signature trust"),
-  u("alias", "allowUnsafeAlias"),
-  u("core.askPass", "allowUnsafeAskPass"),
-  u("core.editor", "allowUnsafeEditor"),
-  u("core.fsmonitor", "allowUnsafeFsMonitor"),
-  u("core.gitProxy", "allowUnsafeGitProxy"),
-  u("core.hooksPath", "allowUnsafeHooksPath"),
-  u("core.pager", "allowUnsafePager"),
-  u("core.sshCommand", "allowUnsafeSshCommand"),
-  c("credential.helper", "allowUnsafeCredentialHelper"),
-  c("diff.command", "allowUnsafeDiffExternal"),
-  u("diff.external", "allowUnsafeDiffExternal"),
-  c("difftool.cmd", "allowUnsafeDiffExternal"),
-  c("difftool.path", "allowUnsafeDiffExternal"),
-  c("diff.textconv", "allowUnsafeDiffTextConv"),
-  c("filter.clean", "allowUnsafeFilter"),
-  c("filter.process", "allowUnsafeFilter"),
-  c("filter.smudge", "allowUnsafeFilter"),
-  c("gpg.program", "allowUnsafeGpgProgram"),
-  c("gpg.defaultKeyCommand", "allowUnsafeGpgProgram"),
-  u("include.path", "allowUnsafeInclude"),
-  c("includeIf", "allowUnsafeInclude"),
-  u("init.templateDir", "allowUnsafeTemplateDir"),
-  u("interactive.diffFilter", "allowUnsafePager"),
-  c("pager.", "allowUnsafePager"),
-  c("merge.driver", "allowUnsafeMergeDriver"),
-  c("mergetool.path", "allowUnsafeMergeDriver"),
-  c("mergetool.cmd", "allowUnsafeMergeDriver"),
-  c("protocol.allow", "allowUnsafeProtocolOverride"),
-  c("remote.receivepack", "allowUnsafePack"),
-  c("remote.uploadpack", "allowUnsafePack"),
-  u("uploadpack.packObjectsHook", "allowUnsafePack"),
-  u("sequence.editor", "allowUnsafeEditor"),
-  c("submodule.update", "allowUnsafeSubmodule"),
-  c("tar.command", "allowUnsafeCommandBinaries"),
-  c("trailer.cmd", "allowUnsafeCommandBinaries"),
-  c("trailer.command", "allowUnsafeCommandBinaries"),
-  c("url.insteadOf", "allowUnsafeUrlRewrite"),
-  // catch-all configuration using the "foo.command" or "bar.cmd" naming convention, only blocked
-  // when the `recommended` checks are enabled
-  u(/command$/, "allowUnsafeCommandBinaries", "/command$/", "recommended"),
-  u(/\.cmd$/, "allowUnsafeCommandBinaries", "/\\.cmd$/", "recommended")
+  i(se, "allowUnsafeSendEmailConfig", "sendemail.*"),
+  i(re, "allowUnsafeSendEmailConfig", "imap.*"),
+  i(le, "allowUnsafeWebServerConfig", "instaweb.*"),
+  i(ie, "allowUnsafeBrowser", "browser.* / man.*"),
+  i(ce, "allowUnsafeSignatureTrust", "gpg.* signature trust"),
+  i("alias", "allowUnsafeAlias"),
+  i("core.askPass", "allowUnsafeAskPass"),
+  i("core.editor", "allowUnsafeEditor"),
+  i("core.fsmonitor", "allowUnsafeFsMonitor"),
+  i("core.gitProxy", "allowUnsafeGitProxy"),
+  i("core.hooksPath", "allowUnsafeHooksPath"),
+  i("core.pager", "allowUnsafePager"),
+  i("core.sshCommand", "allowUnsafeSshCommand"),
+  f("credential.helper", "allowUnsafeCredentialHelper"),
+  f("diff.command", "allowUnsafeDiffExternal"),
+  i("diff.external", "allowUnsafeDiffExternal"),
+  f("difftool.cmd", "allowUnsafeDiffExternal"),
+  f("difftool.path", "allowUnsafeDiffExternal"),
+  f("diff.textconv", "allowUnsafeDiffTextConv"),
+  f("filter.clean", "allowUnsafeFilter"),
+  f("filter.process", "allowUnsafeFilter"),
+  f("filter.smudge", "allowUnsafeFilter"),
+  f("gpg.program", "allowUnsafeGpgProgram"),
+  f("gpg.defaultKeyCommand", "allowUnsafeGpgProgram"),
+  i("gc.recentObjectsHook", "allowUnsafeExec"),
+  i("include.path", "allowUnsafeInclude"),
+  f("includeIf", "allowUnsafeInclude"),
+  i("init.templateDir", "allowUnsafeTemplateDir"),
+  i("interactive.diffFilter", "allowUnsafePager"),
+  f("pager.", "allowUnsafePager"),
+  f("merge.driver", "allowUnsafeMergeDriver"),
+  f("mergetool.path", "allowUnsafeMergeDriver"),
+  f("mergetool.cmd", "allowUnsafeMergeDriver"),
+  f("protocol.allow", "allowUnsafeProtocolOverride"),
+  f("remote.receivepack", "allowUnsafePack"),
+  f("remote.uploadpack", "allowUnsafePack"),
+  i("uploadpack.packObjectsHook", "allowUnsafePack"),
+  i("sequence.editor", "allowUnsafeEditor"),
+  f("submodule.update", "allowUnsafeSubmodule"),
+  f("tar.command", "allowUnsafeCommandBinaries"),
+  f("trailer.cmd", "allowUnsafeCommandBinaries"),
+  f("trailer.command", "allowUnsafeCommandBinaries"),
+  f("url.insteadOf", "allowUnsafeUrlRewrite"),
+  // catch-all configuration using the "foo.command", "bar.cmd" or "baz.someHook" naming conventions,
+  // only blocked when the `recommended` checks are enabled
+  i(/command$/, "allowUnsafeCommandBinaries", "/command$/", "recommended"),
+  i(/\.cmd$/, "allowUnsafeCommandBinaries", "/\\.cmd$/", "recommended"),
+  i(/hook$/, "allowUnsafeCommandBinaries", "/hook$/", "recommended")
 ];
 function* ue(e, t) {
   for (const n of t)
@@ -50376,66 +50436,95 @@ function* ue(e, t) {
       a && (yield a);
     }
 }
-function g(e, t, n, {
+function m(e, t, n, {
   name: o = String(t),
   exceptTask: a,
   globalOnly: s = !1,
-  withValue: r = !1
+  withValue: r = !1,
+  level: u = "default"
 } = {}) {
-  const f = typeof t == "string" ? new RegExp(`\\s*${t.toLowerCase()}`) : t, p = `Use of ${e ? `${e} with option ` : ""}${o} is not permitted without enabling ${n}`;
-  return function(h, i) {
-    if (!(e && h !== e) && !(a && h === a) && !(s && !i.isGlobal) && !(r && i.value === void 0) && f.test(i.name))
+  const p = typeof t == "string" ? new RegExp(`\\s*${t.toLowerCase()}`) : t, w = `Use of ${e ? `${e} with option ` : ""}${o} is not permitted without enabling ${n}`;
+  return function(c, d) {
+    if (!(e && c !== e) && !(a && c === a) && !(s && !d.isGlobal) && !(r && d.value === void 0) && p.test(d.name))
       return {
         category: n,
-        level: "default",
-        message: p
+        level: u,
+        message: w
       };
   };
 }
 const y = { globalOnly: !0, withValue: !0 }, de = [
-  g(null, /--(upload|receive)-pack/, "allowUnsafePack", {
+  m(null, /--(upload|receive)-pack/, "allowUnsafePack", {
     name: "--upload-pack or --receive-pack"
   }),
-  g("clone", /^-\w*u/, "allowUnsafePack"),
-  g("clone", "--u", "allowUnsafePack"),
+  m("clone", /^-\w*u/, "allowUnsafePack"),
+  m("clone", "--u", "allowUnsafePack"),
   // `--exec` names the program run on the remote end of `push`, `send-pack`, `fetch-pack`, `archive` and
   // (undocumented) `ls-remote`, `rebase` uses it for a command run after each commit
-  g(null, /^--exec$/, "allowUnsafePack", {
+  m(null, /^--exec$/, "allowUnsafePack", {
     name: "--exec",
     exceptTask: "rebase"
   }),
   // `git` accepts unambiguous abbreviations of long options, so `--ex` and `--exe` are `--exec`
-  g("rebase", /^(-x|--ex(ec?)?)$/, "allowUnsafeExec", { name: "-x or --exec" }),
+  m("rebase", /^(-x|--ex(ec?)?)$/, "allowUnsafeExec", { name: "-x or --exec" }),
   // `git filter-branch` runs the value of each of these through `eval`
-  g(
+  m(
     "filter-branch",
     /^--(setup|(env|tree|index|parent|msg|commit|tag-name)-filter)$/,
     "allowUnsafeExec",
     { name: "--setup or --<type>-filter" }
   ),
+  // `git send-email` runs the value of each of these as a shell command. It reads its options with Perl's
+  // Getopt::Long, which accepts unambiguous abbreviations (`--to-cm`, `--sendm`) and a single leading dash.
+  m("send-email", /^--?(to-cm|cc-cm|hea|sendm)[a-z-]*(=|$)/, "allowUnsafeExec", {
+    name: "--to-cmd, --cc-cmd, --header-cmd or --sendmail-cmd"
+  }),
+  // `git difftool` runs the value of `-x` / `--extcmd` as the diff command. It passes options it doesn't
+  // know on to `git diff`, so an abbreviation such as `--extc` is never read as `--extcmd`, and in a short
+  // cluster `x` is only `-x` when it follows difftool's own switches (`-d`, `-g`, `-h`, `-y`): in `-tlinux`
+  // it is part of the tool name, and a cluster such as `-px` is handed to `git diff` as a whole.
+  m("difftool", /^(-[dghy]*x|--extcmd$)/, "allowUnsafeExec", {
+    name: "-x or --extcmd"
+  }),
   // `git grep` configures a pager with `-O<cmd>` (potentially clustered as `-iO<cmd>`), or through the long-form
   // `--open-files-in-pager`. Without a value both use the configured pager, so are permitted.
-  g("grep", /^-\w*O./, "allowUnsafePager", { name: "-O" }),
-  g("grep", "--open-files-in-pager", "allowUnsafePager", { withValue: !0 }),
-  g(null, "--template", "allowUnsafeTemplateDir"),
-  g(null, "--exec-path", "allowUnsafeExec", y),
+  m("grep", /^-\w*O./, "allowUnsafePager", { name: "-O" }),
+  m("grep", "--open-files-in-pager", "allowUnsafePager", { withValue: !0 }),
+  // options that write their output to a path named in the command, enforced with the recommended checks:
+  // `--output=<file>` is a diff option (`diff`, `log`, `show`, `format-patch`, ...) and an `archive` option,
+  // `format-patch -o <dir>` / `--output-directory` and `archive -o <file>` are their short / directory forms.
+  // `--output-indicator-*` are unrelated diff options and remain permitted.
+  m(null, /^--output$/, "allowUnsafeOutputPath", {
+    name: "--output",
+    level: "recommended"
+  }),
+  m("format-patch", /^(-\w*o|--output-directory$)/, "allowUnsafeOutputPath", {
+    name: "-o or --output-directory",
+    level: "recommended"
+  }),
+  m("archive", /^-\w*o/, "allowUnsafeOutputPath", {
+    name: "-o",
+    level: "recommended"
+  }),
+  m(null, "--template", "allowUnsafeTemplateDir"),
+  m(null, "--exec-path", "allowUnsafeExec", y),
   // `git` reads the configuration of whichever repository these name, so the
   // directory alone is enough to deliver config the argv guards never see
-  g(null, "--git-dir", "allowUnsafeConfigPaths", y),
-  g(null, "--work-tree", "allowUnsafeConfigPaths", y),
-  g(null, /^-C$/, "allowUnsafeConfigPaths", { ...y, name: "-C" })
+  m(null, "--git-dir", "allowUnsafeConfigPaths", y),
+  m(null, "--work-tree", "allowUnsafeConfigPaths", y),
+  m(null, /^-C$/, "allowUnsafeConfigPaths", { ...y, name: "-C" })
 ];
-function G(e, t, n) {
+function R(e, t, n) {
   return [...ue(e, t), ...ae(n)];
 }
 function Ae(...e) {
-  const { flags: t, taskIndex: n } = ne(e), o = n < e.length ? String(e[n]).toLowerCase() : null, a = o !== null ? e.slice(n + 1) : [], { positionals: s, pathspecs: r } = oe(a, o, t), f = J(o, t, s);
+  const { flags: t, taskIndex: n } = te(e), o = n < e.length ? String(e[n]).toLowerCase() : null, a = o !== null ? e.slice(n + 1) : [], { positionals: s, pathspecs: r } = ne(a, o, t), u = Y(o, t, s);
   return {
     task: o,
     flags: t.map(ge),
     paths: r,
-    config: f,
-    vulnerabilities: me(G(o, t, f))
+    config: u,
+    vulnerabilities: me(R(o, t, u))
   };
 }
 function me(e) {
@@ -50556,7 +50645,7 @@ function he(e) {
     return t.has(a) || n.some((s) => s.test(a));
   };
 }
-const Le = he(pe), N = {
+const Fe = he(pe), M = {
   editor: "allowUnsafeEditor",
   git_askpass: "allowUnsafeAskPass",
   git_config_global: "allowUnsafeConfigPaths",
@@ -50577,12 +50666,12 @@ const Le = he(pe), N = {
   prefix: "allowUnsafeConfigPaths",
   ssh_askpass: "allowUnsafeAskPass",
   visual: "allowUnsafeEditor"
-}, T = {
+}, G = {
   home: "allowUnsafeConfigPaths",
   xdg_config_home: "allowUnsafeConfigPaths"
 };
-function W(e) {
-  return Object.hasOwn(T, e);
+function N(e) {
+  return Object.hasOwn(G, e);
 }
 function* we(e) {
   const t = parseInt(e.git_config_count ?? "0", 10);
@@ -50593,8 +50682,8 @@ function* we(e) {
 }
 function* ve(e, t) {
   for (const n of Object.keys(e))
-    if (W(n) && e[n] !== t[n]) {
-      const o = T[n];
+    if (N(n) && e[n] !== t[n]) {
+      const o = G[n];
       yield {
         category: o,
         level: "recommended",
@@ -50605,8 +50694,8 @@ function* ve(e, t) {
 }
 function* be(e) {
   for (const t of Object.keys(e))
-    if (M(t)) {
-      const n = N[t];
+    if (T(t)) {
+      const n = M[t];
       yield {
         category: n,
         level: "default",
@@ -50615,42 +50704,42 @@ function* be(e) {
       };
     }
 }
-function M(e) {
-  return Object.hasOwn(N, e);
+function T(e) {
+  return Object.hasOwn(M, e);
 }
 function Ue(e) {
   const t = String(e).toLowerCase().trim();
-  return t.startsWith("git_") || M(t);
+  return t.startsWith("git_") || T(t);
 }
 function $(e) {
   const t = {};
   for (const [n, o] of Object.entries(e)) {
     const a = n.toLowerCase().trim();
-    (Ue(a) || W(a)) && (t[a] = String(o));
+    (Ue(a) || N(a)) && (t[a] = String(o));
   }
   return t;
 }
-function Re(e, t = {}) {
+function Le(e, t = {}) {
   const n = $(e), o = {
     read: [],
     write: [...we(n)]
   }, a = [
     ...be(n),
     ...ve(n, $(t)),
-    ...G(null, [], o)
+    ...R(null, [], o)
   ];
   return {
     config: o,
     vulnerabilities: a
   };
 }
-class k {
+class E {
   constructor(t, n) {
     this.value = t, this.validate = n;
   }
 }
-function Fe(e) {
-  return new k(String(e), (t) => {
+function Re(e) {
+  return new E(String(e), (t) => {
     if (!t || t === "@" || t.includes("..") || t.includes("@{") || t.includes("//") || /[\s~^:?*[\\]/.test(t) || t.endsWith("/") || t.endsWith(".") || t.split("/").some((n) => n.startsWith(".") || n.endsWith(".lock")))
       return "not a valid ref name";
   });
@@ -50666,9 +50755,9 @@ const ye = [
   "scp",
   "local"
 ], xe = new Set(ye), Ce = /^([a-z][a-z0-9+.-]*):\/\//i, Se = /^(?:([^@/]+)@)?([^/:]+):(?!\/\/)/;
-function Ge(e, { protocols: t } = {}) {
+function Me(e, { protocols: t } = {}) {
   const n = t ? new Set(t) : xe;
-  return new k(String(e), (o) => {
+  return new E(String(e), (o) => {
     const a = Ce.exec(o)?.[1]?.toLowerCase();
     if (a !== void 0) {
       if (!n.has(a))
@@ -50685,14 +50774,14 @@ function Ge(e, { protocols: t } = {}) {
     return s && !/^[a-z]:[\\/]/i.test(o) ? n.has("scp") ? s[1]?.startsWith("-") || s[2].startsWith("-") ? 'host and user names must not start with "-"' : void 0 : "scp-like urls are not permitted" : n.has("local") ? void 0 : "local paths are not permitted";
   });
 }
-class ke extends Error {
+class Ee extends Error {
 }
-const Ee = /[\u0000-\u001f\u007f]/, _e = /^[a-z][a-z0-9+.-]*::/i, P = /* @__PURE__ */ new Set(["-c", "--config", "--config-env"]), O = /* @__PURE__ */ new Set([
+const ke = /[\u0000-\u001f\u007f]/, _e = /^[a-z][a-z0-9+.-]*::/i, P = /* @__PURE__ */ new Set(["-c", "--config", "--config-env"]), O = /* @__PURE__ */ new Set([
   ...[...S.short].filter(([, e]) => e).map(([e]) => `-${e}`),
   ...[...S.long].map((e) => `--${e}`)
 ]);
-function m(e) {
-  throw new ke(e);
+function g(e) {
+  throw new Ee(e);
 }
 function $e(e) {
   return Array.isArray(e) && Array.isArray(e.raw) && Object.isFrozen(e);
@@ -50702,14 +50791,14 @@ function U(e) {
 }
 function A(e) {
   let t;
-  if (e instanceof k) {
+  if (e instanceof E) {
     t = e.value;
     const n = e.validate(t);
-    n && m(`interpolated value ${U(t)} is rejected: ${n}`);
-  } else typeof e == "string" ? t = e : typeof e == "number" && Number.isFinite(e) ? t = String(e) : m(
+    n && g(`interpolated value ${U(t)} is rejected: ${n}`);
+  } else typeof e == "string" ? t = e : typeof e == "number" && Number.isFinite(e) ? t = String(e) : g(
     `interpolated values must be strings, finite numbers or arrays of them, received ${typeof e}`
   );
-  return Ee.test(t) && m(`interpolated value ${U(t)} contains control characters`), _e.test(t) && m(`interpolated value ${U(t)} would select a git remote helper transport`), t;
+  return ke.test(t) && g(`interpolated value ${U(t)} contains control characters`), _e.test(t) && g(`interpolated value ${U(t)} would select a git remote helper transport`), t;
 }
 function Pe(e, t) {
   const n = [];
@@ -50718,13 +50807,13 @@ function Pe(e, t) {
     o.length && (n.push(o), o = []);
   };
   return e.forEach((s, r) => {
-    for (const f of s.split(/(\s+)/))
-      /^\s+$/.test(f) ? a() : f && o.push({ text: f });
+    for (const u of s.split(/(\s+)/))
+      /^\s+$/.test(u) ? a() : u && o.push({ text: u });
     r < t.length && o.push({ text: "", value: t[r] });
   }), a(), n;
 }
-function Ne(e, t) {
-  $e(e) || m("must be used as a tagged template literal");
+function Ge(e, t) {
+  $e(e) || g("must be used as a tagged template literal");
   const n = [];
   let o, a = !1, s;
   for (const r of Pe(e, t)) {
@@ -50734,11 +50823,11 @@ function Ne(e, t) {
       continue;
     }
     const p = !("value" in r[0]);
-    s !== void 0 && P.has(s) && !p && m(
+    s !== void 0 && P.has(s) && !p && g(
       'configuration keys must be written literally, use "-c some.key=${value}" rather than "-c ${value}"'
     );
     const h = p && (r[0].text.startsWith("-") || s !== void 0 && O.has(s));
-    if (o === void 0 && !h && m(
+    if (o === void 0 && !h && g(
       'the git sub-command must be written literally, interpolated values before it can only be used as option values, for example "-c user.name=${name}"'
     ), r.length === 1) {
       const { value: l } = r[0];
@@ -50747,36 +50836,36 @@ function Ne(e, t) {
       else
         for (const x of Array.isArray(l) ? l : [l]) {
           const C = A(x);
-          C.startsWith("-") && !a && m(
+          C.startsWith("-") && !a && g(
             `interpolated value ${U(C)} would be read as an option, values that may start with "-" must follow "--" or be wrapped with pathspec()`
           ), n.push(C);
         }
       s = void 0;
       continue;
     }
-    let i = "", d = -1;
+    let c = "", d = -1;
     for (const l of r)
-      "value" in l ? ((Array.isArray(l.value) || dist_r(l.value)) && m("arrays and pathspecs must be interpolated as a standalone argument"), d < 0 && (d = i.length), i += A(l.value)) : i += l.text;
-    if (d === 0 && i.startsWith("-") && !a && m(`interpolated value ${U(i)} would be read as an option`), d > 0 && i.startsWith("-") && !a) {
-      const l = i.indexOf("=");
-      (l < 0 || l >= d) && m(
+      "value" in l ? ((Array.isArray(l.value) || dist_r(l.value)) && g("arrays and pathspecs must be interpolated as a standalone argument"), d < 0 && (d = c.length), c += A(l.value)) : c += l.text;
+    if (d === 0 && c.startsWith("-") && !a && g(`interpolated value ${U(c)} would be read as an option`), d > 0 && c.startsWith("-") && !a) {
+      const l = c.indexOf("=");
+      (l < 0 || l >= d) && g(
         'interpolated values in options must follow "=", for example "--message=${value}"'
       );
     }
     if (s !== void 0 && P.has(s)) {
-      const l = i.indexOf("=");
-      (l < 0 || l >= d) && m(
+      const l = c.indexOf("=");
+      (l < 0 || l >= d) && g(
         'configuration keys must be written literally, use "-c some.key=${value}" rather than "-c ${value}"'
       );
     }
-    const E = /^(?:--config(?:-env)?=|-c(?=.))/.exec(i)?.[0];
-    if (E && !a) {
-      const l = i.indexOf("=", E.length);
-      (l < 0 || l >= d) && m('configuration keys must be written literally, use "--config=some.key=${value}"');
+    const k = /^(?:--config(?:-env)?=|-c(?=.))/.exec(c)?.[0];
+    if (k && !a) {
+      const l = c.indexOf("=", k.length);
+      (l < 0 || l >= d) && g('configuration keys must be written literally, use "--config=some.key=${value}"');
     }
-    n.push(i), s = void 0;
+    n.push(c), s = void 0;
   }
-  return o === void 0 && m("no git sub-command supplied"), n;
+  return o === void 0 && g("no git sub-command supplied"), n;
 }
 
 //# sourceMappingURL=index.mjs.map
@@ -50864,7 +50953,7 @@ function ct(t, e) {
 function It(t) {
   return (0,dist.exists)(t, dist.FOLDER);
 }
-function dist_O(t, e) {
+function C(t, e) {
   return Array.isArray(t) ? t.includes(e) || t.push(e) : t.add(e), e;
 }
 function qe(t, e) {
@@ -50888,7 +50977,7 @@ function Ut(t) {
 function dist_j(t) {
   return _(t).map((e) => e instanceof String ? e : String(e));
 }
-function d(t, e = 0) {
+function dist_g(t, e = 0) {
   if (t == null)
     return e;
   const n = parseInt(t, 10);
@@ -51015,7 +51104,7 @@ function mt(t) {
   const e = Ve(dist_P(t));
   return dist_y(dist_P(t, e ? 1 : 0), ht);
 }
-function dist_u(t, e = !0) {
+function u(t, e = !0) {
   const n = dist_Ue(dist_P(t));
   return e || dist_Fe(n) ? n : void 0;
 }
@@ -51104,7 +51193,7 @@ function b(t) {
     }
   };
 }
-function dist_g(t, e = !1) {
+function d(t, e = !1) {
   return {
     commands: t,
     format: "utf-8",
@@ -51238,7 +51327,7 @@ function Rn(t, e, n, r) {
     }
   };
 }
-function On(t, e) {
+function Cn(t, e) {
   const n = ["config", "--null", "--show-origin", "--get-all", t];
   return e && n.splice(1, 0, `--${e}`), {
     commands: n,
@@ -51248,7 +51337,7 @@ function On(t, e) {
     }
   };
 }
-function Cn(t) {
+function On(t) {
   const e = ["config", "--list", "--show-origin", "--null"];
   return t && e.push(`--${t}`), {
     commands: e,
@@ -51272,19 +51361,19 @@ function An() {
             /* local */
           )
         ),
-        dist_u(arguments)
+        u(arguments)
       );
     },
     getConfig(t, e) {
       return this._runTask(
-        On(t, dist_X(e, void 0)),
-        dist_u(arguments)
+        Cn(t, dist_X(e, void 0)),
+        u(arguments)
       );
     },
     listConfig(...t) {
       return this._runTask(
-        Cn(dist_X(t[0], void 0)),
-        dist_u(arguments)
+        On(dist_X(t[0], void 0)),
+        u(arguments)
       );
     }
   };
@@ -51319,7 +51408,7 @@ function Dn(t) {
   return ct(t, (r) => {
     const [s, o, i] = r.split(dist_U);
     e.add(s), (n[s] = n[s] || []).push({
-      line: d(o),
+      line: dist_g(o),
       path: s,
       preview: i
     });
@@ -51331,7 +51420,7 @@ function Dn(t) {
 function Ln() {
   return {
     grep(t) {
-      const e = dist_u(arguments), n = dist_m(arguments);
+      const e = u(arguments), n = dist_m(arguments);
       for (const s of Nn)
         if (n.includes(s))
           return this._runTask(
@@ -51357,7 +51446,7 @@ var Xt = /* @__PURE__ */ ((t) => (t.MIXED = "mixed", t.SOFT = "soft", t.HARD = "
 const jn = dist_j(Object.values(Xt));
 function Bn(t, e) {
   const n = ["reset"];
-  return Jt(t) && n.push(`--${t}`), n.push(...e), dist_g(n);
+  return Jt(t) && n.push(`--${t}`), n.push(...e), d(n);
 }
 function In(t) {
   if (Jt(t))
@@ -51393,7 +51482,7 @@ function dist_$(t, e, n, r = Un()) {
   const s = t && `[${t}]` || "", o = [], i = typeof e == "string" ? r.extend(e) : e, a = Fn(dist_y(e, p), i, r);
   return h(n);
   function c(w, T) {
-    return dist_O(
+    return C(
       o,
       dist_$(t, a.replace(/^[^:]+/, w), T, r)
     );
@@ -51650,49 +51739,49 @@ function Rt(t, e) {
 }
 function dist_J(t) {
   const e = ["checkout", ...t];
-  return e[1] === "-b" && e.includes("-B") && (e[1] = ft(e, "-B")), dist_g(e);
+  return e[1] === "-b" && e.includes("-B") && (e[1] = ft(e, "-B")), d(e);
 }
 function Wn() {
   return {
     checkout() {
       return this._runTask(
         dist_J(dist_m(arguments, 1)),
-        dist_u(arguments)
+        u(arguments)
       );
     },
     checkoutBranch(t, e) {
       return this._runTask(
         dist_J(["-b", t, e, ...dist_m(arguments)]),
-        dist_u(arguments)
+        u(arguments)
       );
     },
     checkoutLocalBranch(t) {
       return this._runTask(
         dist_J(["-b", t, ...dist_m(arguments)]),
-        dist_u(arguments)
+        u(arguments)
       );
     }
   };
 }
 const Zt = (t, e, n) => {
   const r = ["clone", ...n];
-  return p(t) && r.push(dist_c(t)), p(e) && r.push(dist_c(e)), dist_g(r);
-}, Hn = (t, e, n) => (dist_O(n, "--mirror"), Zt(t, e, n));
-function Ot(t, e, n, ...r) {
+  return p(t) && r.push(dist_c(t)), p(e) && r.push(dist_c(e)), d(r);
+}, Hn = (t, e, n) => (C(n, "--mirror"), Zt(t, e, n));
+function Ct(t, e, n, ...r) {
   return p(n) ? e(n, dist_y(r[0], p), dist_m(arguments)) : b(`git.${t}() requires a string 'repoPath'`);
 }
 function Vn() {
   return {
     clone(t, ...e) {
       return this._runTask(
-        Ot("clone", Zt, dist_y(t, p), ...e),
-        dist_u(arguments)
+        Ct("clone", Zt, dist_y(t, p), ...e),
+        u(arguments)
       );
     },
     mirror(t, ...e) {
       return this._runTask(
-        Ot("mirror", Hn, dist_y(t, p), ...e),
-        dist_u(arguments)
+        Ct("mirror", Hn, dist_y(t, p), ...e),
+        u(arguments)
       );
     }
   };
@@ -51703,9 +51792,9 @@ function Yn(t, e, n = !1) {
       "git.cmd must be used as a tagged template literal, for example git.cmd`status`, use git.raw to supply an array of arguments"
     );
   try {
-    return dist_g(Ne(t, e), n);
+    return d(Ge(t, e), n);
   } catch (r) {
-    if (r instanceof ke)
+    if (r instanceof Ee)
       return b(`git.cmd: ${r.message}`);
     throw r;
   }
@@ -51766,7 +51855,7 @@ function Jn(t, e, n) {
 function Zn() {
   return {
     commit(e, ...n) {
-      const r = dist_u(arguments), s = t(e) || Jn(
+      const r = u(arguments), s = t(e) || Jn(
         _(e),
         _(dist_y(n[0], dist_z, [])),
         [
@@ -51799,7 +51888,7 @@ const er = new l(
   /([a-z-]+): (\d+)$/,
   (t, [e, n]) => {
     const r = Ut(e);
-    Object.hasOwn(t, r) && (t[r] = d(n));
+    Object.hasOwn(t, r) && (t[r] = dist_g(n));
   }
 );
 function nr() {
@@ -51817,30 +51906,40 @@ function nr() {
 }
 function rr() {
   return {
-    firstCommit() {
+    emptyTreeCommit() {
       return this._runTask(
-        dist_g(["rev-list", "--max-parents=0", "HEAD"], !0),
-        dist_u(arguments)
+        d(["hash-object", "-t", "tree", "/dev/null"], !0),
+        u(arguments)
       );
     }
   };
 }
-function sr(t, e) {
+function sr() {
+  return {
+    firstCommit() {
+      return this._runTask(
+        d(["rev-list", "--max-parents=0", "HEAD"], !0),
+        u(arguments)
+      );
+    }
+  };
+}
+function or(t, e) {
   const n = ["hash-object", t];
-  return e && n.push("-w"), dist_g(n, !0);
+  return e && n.push("-w"), d(n, !0);
 }
 class dist_Z {
   constructor(e, n, r, s) {
     this.bare = e, this.path = n, this.existing = r, this.gitDir = s;
   }
 }
-const or = /^Init.+ repository in (.+)$/, ir = /^Rein.+ in (.+)$/;
-function ar(t, e, n) {
+const ir = /^Init.+ repository in (.+)$/, ar = /^Rein.+ in (.+)$/;
+function ur(t, e, n) {
   const r = String(n).trim();
   let s;
-  if (s = or.exec(r))
-    return new dist_Z(t, e, !1, s[1]);
   if (s = ir.exec(r))
+    return new dist_Z(t, e, !1, s[1]);
+  if (s = ar.exec(r))
     return new dist_Z(t, e, !0, s[1]);
   let o = "";
   const i = r.split(" ");
@@ -51852,20 +51951,20 @@ function ar(t, e, n) {
   return new dist_Z(t, e, /^re/i.test(r), o);
 }
 const dist_te = "--bare";
-function ur(t) {
+function cr(t) {
   return t.includes(dist_te);
 }
-function cr(t = !1, e, n) {
+function fr(t = !1, e, n) {
   const r = ["init", ...n];
-  return t && !ur(r) && r.splice(1, 0, dist_te), {
+  return t && !cr(r) && r.splice(1, 0, dist_te), {
     commands: r,
     format: "utf-8",
     parser(s) {
-      return ar(r.includes("--bare"), e, s);
+      return ur(r.includes("--bare"), e, s);
     }
   };
 }
-function fr(t) {
+function lr(t) {
   return t === void 0 ? b("interpretTrailers called without input content") : {
     format: "utf-8",
     parser(e) {
@@ -51883,17 +51982,17 @@ function fr(t) {
     input: t
   };
 }
-function lr() {
+function hr() {
   return {
     interpretTrailers(t) {
       return this._runTask(
-        fr(dist_y(t, He)),
-        dist_u(arguments)
+        lr(dist_y(t, He)),
+        u(arguments)
       );
     }
   };
 }
-var C = /* @__PURE__ */ ((t) => (t.NONE = "", t.STAT = "--stat", t.NUM_STAT = "--numstat", t.NAME_ONLY = "--name-only", t.NAME_STATUS = "--name-status", t))(C || {});
+var dist_O = /* @__PURE__ */ ((t) => (t.NONE = "", t.STAT = "--stat", t.NUM_STAT = "--numstat", t.NAME_ONLY = "--name-only", t.NAME_STATUS = "--name-status", t))(dist_O || {});
 const dist_ee = /^--(stat|numstat|name-only|name-status)(=|$)/;
 function dt(t) {
   for (let e = 0; e < t.length; e++) {
@@ -51903,21 +52002,21 @@ function dt(t) {
   }
   return "";
 }
-function hr(t) {
+function mr(t) {
   return dist_ee.test(t);
 }
-class mr {
+class pr {
   constructor() {
     this.changed = 0, this.deletions = 0, this.insertions = 0, this.files = [];
   }
 }
-const Ct = [
+const Ot = [
   new l(
     /^(.+)\s+\|\s+(\d+)(\s+[+\-]+)?$/,
     (t, [e, n, r = ""]) => {
       t.files.push({
         file: e.trim(),
-        changes: d(n),
+        changes: dist_g(n),
         insertions: r.replace(/[^+]/g, "").length,
         deletions: r.replace(/[^-]/g, "").length,
         binary: !1
@@ -51929,8 +52028,8 @@ const Ct = [
     (t, [e, n, r]) => {
       t.files.push({
         file: e.trim(),
-        before: d(n),
-        after: d(r),
+        before: dist_g(n),
+        after: dist_g(r),
         binary: !0
       });
     }
@@ -51947,14 +52046,14 @@ const Ct = [
     /(\d+) files? changed\s*((?:, \d+ [^,]+){0,2})/,
     (t, [e, n]) => {
       const r = /(\d+) i/.exec(n), s = /(\d+) d/.exec(n);
-      t.changed = d(e), t.insertions = d(r?.[1]), t.deletions = d(s?.[1]);
+      t.changed = dist_g(e), t.insertions = dist_g(r?.[1]), t.deletions = dist_g(s?.[1]);
     }
   )
-], pr = [
+], dr = [
   new l(
     /(\d+)\t(\d+)\t(.+)$/,
     (t, [e, n, r]) => {
-      const s = d(e), o = d(n);
+      const s = dist_g(e), o = dist_g(n);
       t.changed++, t.insertions += s, t.deletions += o, t.files.push({
         file: r,
         changes: s + o,
@@ -51972,7 +52071,7 @@ const Ct = [
       binary: !0
     });
   })
-], dr = [
+], gr = [
   new l(/(.+)$/, (t, [e]) => {
     t.changed++, t.files.push({
       file: e,
@@ -51982,7 +52081,7 @@ const Ct = [
       binary: !1
     });
   })
-], gr = [
+], yr = [
   new l(
     /([ACDMRTUXB])([0-9]{0,3})\t(.[^\t]*)(\t(.[^\t]*))?$/,
     (t, [e, n, r, s, o]) => {
@@ -51994,29 +52093,29 @@ const Ct = [
         binary: !1,
         status: Tt($n(e) && e),
         from: Tt(!!o && r !== o && r),
-        similarity: d(n)
+        similarity: dist_g(n)
       });
     }
   )
-], yr = {
-  [C.NONE]: Ct,
-  [C.STAT]: Ct,
-  [C.NUM_STAT]: pr,
-  [C.NAME_STATUS]: gr,
-  [C.NAME_ONLY]: dr
+], wr = {
+  [dist_O.NONE]: Ot,
+  [dist_O.STAT]: Ot,
+  [dist_O.NUM_STAT]: dr,
+  [dist_O.NAME_STATUS]: yr,
+  [dist_O.NAME_ONLY]: gr
 };
-function dist_ne(t = C.NONE) {
-  const e = yr[t];
-  return (n) => dist_S(new mr(), e, n, !1);
+function dist_ne(t = dist_O.NONE) {
+  const e = wr[t];
+  return (n) => dist_S(new pr(), e, n, !1);
 }
-const dist_re = "òòòòòò ", dist_se = " òò", dist_oe = " ò ", wr = ["hash", "date", "message", "refs", "author_name", "author_email"];
-function br(t, e) {
+const dist_re = "òòòòòò ", dist_se = " òò", dist_oe = " ò ", br = ["hash", "date", "message", "refs", "author_name", "author_email"];
+function Tr(t, e) {
   return e.reduce(
     (n, r, s) => (n[r] = t[s] || "", n),
     /* @__PURE__ */ Object.create({ diff: null })
   );
 }
-function dist_ie(t = dist_oe, e = wr, n = C.NONE) {
+function dist_ie(t = dist_oe, e = br, n = dist_O.NONE) {
   const r = dist_ne(n);
   return function(s) {
     const o = dist_H(
@@ -52024,7 +52123,7 @@ function dist_ie(t = dist_oe, e = wr, n = C.NONE) {
       !1,
       dist_re
     ).map(function(i) {
-      const a = i.split(dist_se), c = br(a[0].split(t), e);
+      const a = i.split(dist_se), c = Tr(a[0].split(t), e);
       return a.length > 1 && a[1].trim() && (c.diff = r(a[1])), c;
     });
     return {
@@ -52034,17 +52133,17 @@ function dist_ie(t = dist_oe, e = wr, n = C.NONE) {
     };
   };
 }
-function Tr(t) {
+function kr(t) {
   let e = dt(t);
   const n = ["diff"];
-  return e === C.NONE && (e = C.STAT, n.push("--stat=4096")), n.push(...t), gt(n) || {
+  return e === dist_O.NONE && (e = dist_O.STAT, n.push("--stat=4096")), n.push(...t), gt(n) || {
     commands: n,
     format: "utf-8",
     parser: dist_ne(e)
   };
 }
 function gt(t) {
-  const e = t.filter(hr);
+  const e = t.filter(mr);
   if (e.length > 1)
     return b(
       `Summary flags are mutually exclusive - pick one of ${e.join(",")}`
@@ -52055,13 +52154,13 @@ function gt(t) {
     );
 }
 var dist_ae = /* @__PURE__ */ ((t) => (t[t["--pretty"] = 0] = "--pretty", t[t["max-count"] = 1] = "max-count", t[t.maxCount = 2] = "maxCount", t[t.n = 3] = "n", t[t.file = 4] = "file", t[t.format = 5] = "format", t[t.from = 6] = "from", t[t.to = 7] = "to", t[t.splitter = 8] = "splitter", t[t.symmetric = 9] = "symmetric", t[t.mailMap = 10] = "mailMap", t[t.multiLine = 11] = "multiLine", t[t.strictDate = 12] = "strictDate", t))(dist_ae || {});
-function kr(t, e) {
+function _r(t, e) {
   const n = [], r = [];
   return Object.keys(t).forEach((s) => {
     n.push(s), r.push(String(t[s]));
   }), [n, r.join(e)];
 }
-function _r(t) {
+function vr(t) {
   return Object.keys(t).reduce((e, n) => (n in dist_ae || (e[n] = t[n]), e), {});
 }
 function dist_ue(t = {}, e = []) {
@@ -52073,7 +52172,7 @@ function dist_ue(t = {}, e = []) {
     body: t.multiLine ? "%B" : "%b",
     author_name: t.mailMap !== !1 ? "%aN" : "%an",
     author_email: t.mailMap !== !1 ? "%aE" : "%ae"
-  }, [s, o] = kr(r, n), i = [], a = [
+  }, [s, o] = _r(r, n), i = [], a = [
     `--pretty=format:${dist_re}${o}${dist_se}`,
     ...e
   ], c = t.n || t["max-count"] || t.maxCount;
@@ -52081,13 +52180,13 @@ function dist_ue(t = {}, e = []) {
     const h = t.symmetric !== !1 ? "..." : "..";
     i.push(`${t.from || ""}${h}${t.to || ""}`);
   }
-  return p(t.file) && a.push("--follow", dist_c(t.file)), Gt(_r(t), a), {
+  return p(t.file) && a.push("--follow", dist_c(t.file)), Gt(vr(t), a), {
     fields: s,
     splitter: n,
     commands: [...a, ...i]
   };
 }
-function vr(t, e, n) {
+function Er(t, e, n) {
   const r = dist_ie(t, e, dt(n));
   return {
     commands: ["log", ...n],
@@ -52095,10 +52194,10 @@ function vr(t, e, n) {
     parser: r
   };
 }
-function Er() {
+function Sr() {
   return {
     log(...n) {
-      const r = dist_u(arguments), s = dist_ue(
+      const r = u(arguments), s = dist_ue(
         mt(arguments),
         dist_j(dist_y(arguments[0], dist_V, []))
       ), o = e(...n) || gt(s.commands) || t(s);
@@ -52106,7 +52205,7 @@ function Er() {
     }
   };
   function t(n) {
-    return vr(n.splitter, n.fields, n.commands);
+    return Er(n.splitter, n.fields, n.commands);
   }
   function e(n, r) {
     return p(n) && p(r) && b(
@@ -52122,7 +52221,7 @@ class tt {
     return `${this.file}:${this.reason}`;
   }
 }
-class Sr {
+class Rr {
   constructor() {
     this.conflicts = [], this.merges = [], this.result = "success";
   }
@@ -52147,7 +52246,7 @@ class dist_ce {
     };
   }
 }
-class Rr {
+class Cr {
   constructor() {
     this.remote = "", this.hash = {
       local: "",
@@ -52174,8 +52273,8 @@ function et(t) {
 function At(t) {
   const e = /^\s*(\d+)/.exec(t), n = /delta (\d+)/i.exec(t);
   return {
-    count: d(e && e[1] || "0"),
-    delta: d(n && n[1] || "0")
+    count: dist_g(e && e[1] || "0"),
+    delta: dist_g(n && n[1] || "0")
   };
 }
 const Or = [
@@ -52183,24 +52282,24 @@ const Or = [
     /^remote:\s*(enumerating|counting|compressing) objects: (\d+),/i,
     (t, [e, n]) => {
       const r = e.toLowerCase(), s = et(t.remoteMessages);
-      Object.assign(s, { [r]: d(n) });
+      Object.assign(s, { [r]: dist_g(n) });
     }
   ),
   new dist_N(
     /^remote:\s*(enumerating|counting|compressing) objects: \d+% \(\d+\/(\d+)\),/i,
     (t, [e, n]) => {
       const r = e.toLowerCase(), s = et(t.remoteMessages);
-      Object.assign(s, { [r]: d(n) });
+      Object.assign(s, { [r]: dist_g(n) });
     }
   ),
   new dist_N(
     /total ([^,]+), reused ([^,]+), pack-reused (\d+)/i,
     (t, [e, n, r]) => {
       const s = et(t.remoteMessages);
-      s.total = At(e), s.reused = At(n), s.packReused = d(r);
+      s.total = At(e), s.reused = At(n), s.packReused = dist_g(r);
     }
   )
-], Cr = [
+], Ar = [
   new dist_N(/^remote:\s*(.+)$/, (t, [e]) => (t.remoteMessages.all.push(e.trim()), !1)),
   ...Or,
   new dist_N(
@@ -52213,7 +52312,7 @@ const Or = [
     [/found (\d+) vulnerabilities.+\(([^)]+)\)/i, /\s(https?:\/\/\S+)$/],
     (t, [e, n, r]) => {
       t.remoteMessages.vulnerabilities = {
-        count: d(e),
+        count: dist_g(e),
         summary: n,
         url: r
       };
@@ -52221,22 +52320,22 @@ const Or = [
   )
 ];
 function dist_fe(t, e) {
-  return dist_S({ remoteMessages: new Ar() }, Cr, e);
+  return dist_S({ remoteMessages: new xr() }, Ar, e);
 }
-class Ar {
+class xr {
   constructor() {
     this.all = [];
   }
 }
-const xr = /^\s*(.+?)\s+\|\s+\d+\s*(\+*)(-*)/, $r = /(\d+)\D+((\d+)\D+\(\+\))?(\D+(\d+)\D+\(-\))?/, Nr = /^(create|delete) mode \d+ (.+)/, Pr = [
-  new l(xr, (t, [e, n, r]) => {
+const $r = /^\s*(.+?)\s+\|\s+\d+\s*(\+*)(-*)/, Nr = /(\d+)\D+((\d+)\D+\(\+\))?(\D+(\d+)\D+\(-\))?/, Pr = /^(create|delete) mode \d+ (.+)/, Mr = [
+  new l($r, (t, [e, n, r]) => {
     t.files.push(e), n && (t.insertions[e] = n.length), r && (t.deletions[e] = r.length);
   }),
-  new l($r, (t, [e, , n, , r]) => n !== void 0 || r !== void 0 ? (t.summary.changes = +e || 0, t.summary.insertions = +n || 0, t.summary.deletions = +r || 0, !0) : !1),
-  new l(Nr, (t, [e, n]) => {
-    dist_O(t.files, n), dist_O(e === "create" ? t.created : t.deleted, n);
+  new l(Nr, (t, [e, , n, , r]) => n !== void 0 || r !== void 0 ? (t.summary.changes = +e || 0, t.summary.insertions = +n || 0, t.summary.deletions = +r || 0, !0) : !1),
+  new l(Pr, (t, [e, n]) => {
+    C(t.files, n), C(e === "create" ? t.created : t.deleted, n);
   })
-], Mr = [
+], Dr = [
   new l(/^from\s(.+)$/i, (t, [e]) => {
     t.remote = e;
   }),
@@ -52249,16 +52348,16 @@ const xr = /^\s*(.+?)\s+\|\s+\d+\s*(\+*)(-*)/, $r = /(\d+)\D+((\d+)\D+\(\+\))?(\
       t.branch.local = r, t.hash.local = e, t.branch.remote = s, t.hash.remote = n;
     }
   )
-], Dr = (t, e) => dist_S(new dist_ce(), Pr, [t, e]), dist_le = (t, e) => Object.assign(
+], Lr = (t, e) => dist_S(new dist_ce(), Mr, [t, e]), dist_le = (t, e) => Object.assign(
   new dist_ce(),
-  Dr(t, e),
+  Lr(t, e),
   dist_fe(t, e)
 );
-function Lr(t, e) {
-  const n = dist_S(new Rr(), Mr, [t, e]);
+function jr(t, e) {
+  const n = dist_S(new Cr(), Dr, [t, e]);
   return n.message && n;
 }
-const jr = [
+const Br = [
   new l(/^Auto-merging\s+(.+)$/, (t, [e]) => {
     t.merges.push(e);
   }),
@@ -52277,20 +52376,20 @@ const jr = [
   new l(/^Automatic merge failed;\s+(.+)$/, (t, [e]) => {
     t.result = e;
   })
-], Br = (t, e) => Object.assign(Ir(t), dist_le(t, e)), Ir = (t) => dist_S(new Sr(), jr, t);
+], Ir = (t, e) => Object.assign(Ur(t), dist_le(t, e)), Ur = (t) => dist_S(new Rr(), Br, t);
 function xt(t) {
   return t.length ? {
     commands: ["merge", ...t],
     format: "utf-8",
     parser(e, n) {
-      const r = Br(e, n);
+      const r = Ir(e, n);
       if (r.failed)
         throw new ut(r);
       return r;
     }
   } : b("Git.merge requires at least one option");
 }
-function Ur(t, e, n) {
+function Fr(t, e, n) {
   const r = n.includes("deleted"), s = n.includes("tag") || /^refs\/tags/.test(t), o = !n.includes("new");
   return {
     deleted: r,
@@ -52302,7 +52401,7 @@ function Ur(t, e, n) {
     remote: e
   };
 }
-const Fr = [
+const Gr = [
   new l(/^Pushing to (.+)$/, (t, [e]) => {
     t.repo = e;
   }),
@@ -52313,7 +52412,7 @@ const Fr = [
     };
   }),
   new l(/^[=*-]\s+([^:]+):(\S+)\s+\[(.+)]$/, (t, [e, n, r]) => {
-    t.pushed.push(Ur(e, n, r));
+    t.pushed.push(Fr(e, n, r));
   }),
   new l(
     /^Branch '([^']+)' set up to track remote branch '([^']+)' from '([^']+)'/,
@@ -52341,52 +52440,52 @@ const Fr = [
       };
     }
   )
-], Gr = (t, e) => {
-  const n = zr(t, e), r = dist_fe(t, e);
+], zr = (t, e) => {
+  const n = qr(t, e), r = dist_fe(t, e);
   return {
     ...n,
     ...r
   };
-}, zr = (t, e) => dist_S({ pushed: [] }, Fr, [t, e]);
-function qr(t = {}, e) {
-  return dist_O(e, "--tags"), dist_he(t, e);
+}, qr = (t, e) => dist_S({ pushed: [] }, Gr, [t, e]);
+function Kr(t = {}, e) {
+  return C(e, "--tags"), dist_he(t, e);
 }
 function dist_he(t = {}, e) {
   const n = ["push", ...e];
-  return t.branch && n.splice(1, 0, t.branch), t.remote && n.splice(1, 0, t.remote), ft(n, "-v"), dist_O(n, "--verbose"), dist_O(n, "--porcelain"), {
+  return t.branch && n.splice(1, 0, t.branch), t.remote && n.splice(1, 0, t.remote), ft(n, "-v"), C(n, "--verbose"), C(n, "--porcelain"), {
     commands: n,
     format: "utf-8",
-    parser: Gr
+    parser: zr
   };
 }
-function Kr() {
+function Wr() {
   return {
     showBuffer() {
       const t = ["show", ...dist_m(arguments, 1)];
       return t.includes("--binary") || t.splice(1, 0, "--binary"), this._runTask(
         Kt(t),
-        dist_u(arguments)
+        u(arguments)
       );
     },
     show() {
       const t = ["show", ...dist_m(arguments, 1)];
       return this._runTask(
-        dist_g(t),
-        dist_u(arguments)
+        d(t),
+        u(arguments)
       );
     }
   };
 }
-const Wr = /^(.+)\0(.+)$/;
-class Hr {
+const Hr = /^(.+)\0(.+)$/;
+class Vr {
   constructor(e, n, r) {
     if (this.path = e, this.index = n, this.working_dir = r, n === "R" || r === "R") {
-      const s = Wr.exec(e) || [null, e, e];
+      const s = Hr.exec(e) || [null, e, e];
       this.from = s[2] || "", this.path = s[1] || "";
     }
   }
 }
-class Vr {
+class Yr {
   constructor() {
     this.not_added = [], this.conflicted = [], this.created = [], this.deleted = [], this.ignored = void 0, this.modified = [], this.renamed = [], this.files = [], this.staged = [], this.ahead = 0, this.behind = 0, this.current = null, this.tracking = null, this.detached = !1, this.isClean = () => !this.files.length;
   }
@@ -52398,54 +52497,54 @@ function $t(t) {
     to: e
   };
 }
-function E(t, e, n) {
+function dist_E(t, e, n) {
   return [`${t}${e}`, n];
 }
 function nt(t, ...e) {
-  return e.map((n) => E(t, n, (r, s) => r.conflicted.push(s)));
+  return e.map((n) => dist_E(t, n, (r, s) => r.conflicted.push(s)));
 }
-const Yr = new Map([
-  E(
+const Qr = new Map([
+  dist_E(
     " ",
     "A",
     (t, e) => t.created.push(e)
   ),
-  E(
+  dist_E(
     " ",
     "D",
     (t, e) => t.deleted.push(e)
   ),
-  E(
+  dist_E(
     " ",
     "M",
     (t, e) => t.modified.push(e)
   ),
-  E("A", " ", (t, e) => {
+  dist_E("A", " ", (t, e) => {
     t.created.push(e), t.staged.push(e);
   }),
-  E("A", "M", (t, e) => {
+  dist_E("A", "M", (t, e) => {
     t.created.push(e), t.staged.push(e), t.modified.push(e);
   }),
-  E("D", " ", (t, e) => {
+  dist_E("D", " ", (t, e) => {
     t.deleted.push(e), t.staged.push(e);
   }),
-  E("M", " ", (t, e) => {
+  dist_E("M", " ", (t, e) => {
     t.modified.push(e), t.staged.push(e);
   }),
-  E("M", "M", (t, e) => {
+  dist_E("M", "M", (t, e) => {
     t.modified.push(e), t.staged.push(e);
   }),
-  E("R", " ", (t, e) => {
+  dist_E("R", " ", (t, e) => {
     t.renamed.push($t(e));
   }),
-  E("R", "M", (t, e) => {
+  dist_E("R", "M", (t, e) => {
     const n = $t(e);
     t.renamed.push(n), t.modified.push(n.to);
   }),
-  E("!", "!", (t, e) => {
+  dist_E("!", "!", (t, e) => {
     (t.ignored = t.ignored || []).push(e);
   }),
-  E(
+  dist_E(
     "?",
     "?",
     (t, e) => t.not_added.push(e)
@@ -52477,15 +52576,15 @@ const Yr = new Map([
       t.ahead = a && +a[1] || 0, a = r.exec(e), t.behind = a && +a[1] || 0, a = s.exec(e), t.current = dist_y(a?.[1], p, null), a = o.exec(e), t.tracking = dist_y(a?.[1], p, null), a = i.exec(e), a && (t.current = dist_y(a?.[1], p, t.current)), t.detached = /\(no branch\)/.test(e);
     }
   ]
-]), Qr = function(t) {
-  const e = t.split(dist_U), n = new Vr();
+]), Xr = function(t) {
+  const e = t.split(dist_U), n = new Yr();
   for (let r = 0, s = e.length; r < s; ) {
     let o = e[r++].trim();
-    o && (o.charAt(0) === "R" && (o += dist_U + (e[r++] || "")), Xr(n, o));
+    o && (o.charAt(0) === "R" && (o += dist_U + (e[r++] || "")), Jr(n, o));
   }
   return n;
 };
-function Xr(t, e) {
+function Jr(t, e) {
   const n = e.trim();
   switch (" ") {
     case n.charAt(2):
@@ -52496,12 +52595,12 @@ function Xr(t, e) {
       return;
   }
   function r(s, o, i) {
-    const a = `${s}${o}`, c = Yr.get(a);
-    c && c(t, i), a !== "##" && a !== "!!" && t.files.push(new Hr(i, s, o));
+    const a = `${s}${o}`, c = Qr.get(a);
+    c && c(t, i), a !== "##" && a !== "!!" && t.files.push(new Vr(i, s, o));
   }
 }
-const Jr = ["--null", "-z"];
-function Zr(t) {
+const Zr = ["--null", "-z"];
+function ts(t) {
   return {
     format: "utf-8",
     commands: [
@@ -52510,10 +52609,10 @@ function Zr(t) {
       "-b",
       "-u",
       "--null",
-      ...t.filter((n) => !Jr.includes(n))
+      ...t.filter((n) => !Zr.includes(n))
     ],
     parser(n) {
-      return Qr(n);
+      return Xr(n);
     }
   };
 }
@@ -52537,16 +52636,16 @@ function dist_K(t = 0, e = 0, n = 0, r = "", s = !0) {
     }
   );
 }
-function ts() {
+function es() {
   return dist_K(0, 0, 0, "", !1);
 }
-function es() {
+function ns() {
   return {
     version() {
       return this._runTask({
         commands: ["--version"],
         format: "utf-8",
-        parser: rs,
+        parser: ss,
         onError(t, e, n, r) {
           if (t.exitCode === dist_Y.NOT_FOUND)
             return n(Buffer.from(dist_me));
@@ -52556,25 +52655,25 @@ function es() {
     }
   };
 }
-const ns = [
+const rs = [
   new l(
     /version (\d+)\.(\d+)\.(\d+)(?:\s*\((.+)\))?/,
     (t, [e, n, r, s = ""]) => {
       Object.assign(
         t,
-        dist_K(d(e), d(n), d(r), s)
+        dist_K(dist_g(e), dist_g(n), dist_g(r), s)
       );
     }
   ),
   new l(
     /version (\d+)\.(\d+)\.(\D+)(.+)?$/,
     (t, [e, n, r, s = ""]) => {
-      Object.assign(t, dist_K(d(e), d(n), r, s));
+      Object.assign(t, dist_K(dist_g(e), dist_g(n), r, s));
     }
   )
 ];
-function rs(t) {
-  return t === dist_me ? ts() : dist_S(dist_K(0, 0, 0, t), ns, t);
+function ss(t) {
+  return t === dist_me ? es() : dist_S(dist_K(0, 0, 0, t), rs, t);
 }
 class dist_pe {
   constructor(e) {
@@ -52590,15 +52689,15 @@ class dist_pe {
   }
   add(e) {
     return this._runTask(
-      dist_g(["add", ..._(e)]),
-      dist_u(arguments)
+      d(["add", ..._(e)]),
+      u(arguments)
     );
   }
   cmd(e, ...n) {
     return this._runTask(Yn(e, n, this._trimmed));
   }
   cwd(e) {
-    const n = dist_u(arguments);
+    const n = u(arguments);
     return typeof e == "string" ? this._runTask(Rt(e, this._executor), n) : typeof e?.path == "string" ? this._runTask(
       Rt(
         e.path,
@@ -52612,26 +52711,26 @@ class dist_pe {
   }
   hashObject(e, n) {
     return this._runTask(
-      sr(e, n === !0),
-      dist_u(arguments)
+      or(e, n === !0),
+      u(arguments)
     );
   }
   init(e) {
     return this._runTask(
-      cr(e === !0, this._executor.cwd, dist_m(arguments)),
-      dist_u(arguments)
+      fr(e === !0, this._executor.cwd, dist_m(arguments)),
+      u(arguments)
     );
   }
   merge() {
     return this._runTask(
       xt(dist_m(arguments)),
-      dist_u(arguments)
+      u(arguments)
     );
   }
   mergeFromTo(e, n) {
     return p(e) && p(n) ? this._runTask(
       xt([e, n, ...dist_m(arguments)]),
-      dist_u(arguments, !1)
+      u(arguments, !1)
     ) : this._runTask(
       b(
         "Git.mergeFromTo requires that the 'remote' and 'branch' arguments are supplied as strings"
@@ -52649,18 +52748,18 @@ class dist_pe {
       },
       dist_m(arguments)
     );
-    return this._runTask(e, dist_u(arguments));
+    return this._runTask(e, u(arguments));
   }
   stash() {
     return this._runTask(
-      dist_g(["stash", ...dist_m(arguments)]),
-      dist_u(arguments)
+      d(["stash", ...dist_m(arguments)]),
+      u(arguments)
     );
   }
   status() {
     return this._runTask(
-      Zr(dist_m(arguments)),
-      dist_u(arguments)
+      ts(dist_m(arguments)),
+      u(arguments)
     );
   }
 }
@@ -52672,13 +52771,14 @@ Object.assign(
   An(),
   nr(),
   rr(),
+  sr(),
   Ln(),
-  lr(),
-  Er(),
-  Kr(),
-  es()
+  hr(),
+  Sr(),
+  Wr(),
+  ns()
 );
-const ss = /* @__PURE__ */ (() => {
+const os = /* @__PURE__ */ (() => {
   let t = 0;
   return () => {
     t++;
@@ -52690,7 +52790,7 @@ const ss = /* @__PURE__ */ (() => {
     };
   };
 })();
-class os {
+class is {
   constructor(e = 2) {
     this.concurrency = e, this.logger = dist_$("", "scheduler"), this.pending = [], this.running = [], this.logger("Constructed, concurrency=%s", e);
   }
@@ -52704,21 +52804,21 @@ class os {
       );
       return;
     }
-    const e = dist_O(this.running, this.pending.shift());
+    const e = C(this.running, this.pending.shift());
     this.logger("Attempting id=%s", e.id), e.done(() => {
       this.logger("Completing id=", e.id), ft(this.running, e), this.schedule();
     });
   }
   next() {
-    const { promise: e, id: n } = dist_O(this.pending, ss());
+    const { promise: e, id: n } = C(this.pending, os());
     return this.logger("Scheduling id=%s", n), this.schedule(), e;
   }
 }
-function is(t, e) {
-  return dist_g(["apply", ...e, ...t]);
+function as(t, e) {
+  return d(["apply", ...e, ...t]);
 }
 var dist_de = /* @__PURE__ */ ((t) => (t.CURRENT = "*", t.LINKED = "+", t))(dist_de || {});
-class as {
+class us {
   constructor() {
     this.all = [], this.branches = {}, this.current = "", this.detached = !1;
   }
@@ -52732,7 +52832,7 @@ class as {
     };
   }
 }
-const us = [
+const cs = [
   new l(
     /^([*+]\s)?\((?:HEAD )?detached (?:from|at) (\S+)\)\s+([a-z0-9]+)\s(.*)$/,
     (t, [e, n, r, s]) => {
@@ -52745,7 +52845,7 @@ const us = [
       t.push(Nt(e), !1, n, r, s);
     }
   )
-], cs = new l(/^(\S+)$/s, (t, [e]) => {
+], dist_fs = new l(/^(\S+)$/s, (t, [e]) => {
   t.push(dist_de.CURRENT, !1, e, "", "");
 });
 function Nt(t) {
@@ -52753,12 +52853,12 @@ function Nt(t) {
 }
 function dist_ge(t, e = !1) {
   return dist_S(
-    new as(),
-    e ? [cs] : us,
+    new us(),
+    e ? [dist_fs] : cs,
     t
   );
 }
-class dist_fs {
+class ls {
   constructor() {
     this.all = [], this.branches = {}, this.errors = [];
   }
@@ -52766,39 +52866,39 @@ class dist_fs {
     return !this.errors.length;
   }
 }
-function ls(t, e) {
+function hs(t, e) {
   return {
     branch: t,
     hash: e,
     success: !0
   };
 }
-function hs(t) {
+function ms(t) {
   return {
     branch: t,
     hash: null,
     success: !1
   };
 }
-const ms = /(\S+)\s+\(\S+\s([^)]+)\)/, dist_ye = /^error[^']+'([^']+)'/m, ps = [
-  new l(ms, (t, [e, n]) => {
-    const r = ls(e, n);
+const ps = /(\S+)\s+\(\S+\s([^)]+)\)/, dist_ye = /^error[^']+'([^']+)'/m, ds = [
+  new l(ps, (t, [e, n]) => {
+    const r = hs(e, n);
     t.all.push(r), t.branches[e] = r;
   }),
   new l(dist_ye, (t, [e]) => {
-    const n = hs(e);
+    const n = ms(e);
     t.errors.push(n), t.all.push(n), t.branches[e] = n;
   })
-], yt = (t, e) => dist_S(new dist_fs(), ps, [t, e]);
+], yt = (t, e) => dist_S(new ls(), ds, [t, e]);
 function dist_we(t, e) {
   return e === dist_Y.ERROR && dist_ye.test(t);
 }
-function ds(t) {
+function gs(t) {
   const e = ["-d", "-D", "--delete"];
   return t.some((n) => e.includes(n));
 }
-function gs(t) {
-  const e = ds(t), n = t.includes("--show-current"), r = ["branch", ...t];
+function ys(t) {
+  const e = gs(t), n = t.includes("--show-current"), r = ["branch", ...t];
   return r.length === 1 && r.push("-a"), r.includes("-v") || r.splice(1, 0, "-v"), {
     format: "utf-8",
     commands: r,
@@ -52807,7 +52907,7 @@ function gs(t) {
     }
   };
 }
-function ys() {
+function ws() {
   return {
     format: "utf-8",
     commands: ["branch", "-v"],
@@ -52816,7 +52916,7 @@ function ys() {
     }
   };
 }
-function ws(t, e = !1) {
+function bs(t, e = !1) {
   return {
     format: "utf-8",
     commands: ["branch", "-v", e ? "-D" : "-d", ...t],
@@ -52830,7 +52930,7 @@ function ws(t, e = !1) {
     }
   };
 }
-function bs(t, e = !1) {
+function Ts(t, e = !1) {
   const n = {
     format: "utf-8",
     commands: ["branch", "-v", e ? "-D" : "-d", t],
@@ -52848,21 +52948,21 @@ function bs(t, e = !1) {
   };
   return n;
 }
-function Ts(t) {
+function ks(t) {
   return {
     commands: ["check-ignore", ...t],
     format: "utf-8",
-    parser: ks
+    parser: _s
   };
 }
-function ks(t) {
-  return t.split(/\n/g).map(_s).filter(Boolean);
-}
 function _s(t) {
+  return t.split(/\n/g).map(vs).filter(Boolean);
+}
+function vs(t) {
   const e = t.trim().replace(/^["']|["']$/g, "");
   return e && (0,external_node_path_namespaceObject.normalize)(e);
 }
-const vs = [
+const Es = [
   new l(/From (.+)$/, (t, [e]) => {
     t.remote = e;
   }),
@@ -52895,7 +52995,7 @@ const vs = [
     }
   )
 ];
-function Es(t, e) {
+function Ss(t, e) {
   return dist_S({
     raw: t,
     remote: null,
@@ -52903,17 +53003,17 @@ function Es(t, e) {
     tags: [],
     updated: [],
     deleted: []
-  }, vs, [t, e]);
+  }, Es, [t, e]);
 }
-function Ss(t) {
+function Rs(t) {
   return /^--upload-pack(=|$)/.test(t);
 }
-function Rs(t, e, n) {
+function Cs(t, e, n) {
   const r = ["fetch", ...n];
-  return t && e && r.push(t, e), r.find(Ss) ? b("git.fetch: potential exploit argument blocked.") : {
+  return t && e && r.push(t, e), r.find(Rs) ? b("git.fetch: potential exploit argument blocked.") : {
     commands: r,
     format: "utf-8",
-    parser: Es
+    parser: Ss
   };
 }
 const Os = [
@@ -52921,17 +53021,17 @@ const Os = [
     t.moves.push({ from: e, to: n });
   })
 ];
-function Cs(t) {
+function As(t) {
   return dist_S({ moves: [] }, Os, t);
 }
-function As(t, e) {
+function xs(t, e) {
   return {
     commands: ["mv", "-v", ..._(t), e],
     format: "utf-8",
-    parser: Cs
+    parser: As
   };
 }
-function xs(t, e, n) {
+function $s(t, e, n) {
   const r = ["pull", ...n];
   return t && e && r.splice(1, 0, t, e), {
     commands: r,
@@ -52940,7 +53040,7 @@ function xs(t, e, n) {
       return dist_le(s, o);
     },
     onError(s, o, i, a) {
-      const c = Lr(
+      const c = jr(
         dist_G(s.stdOut),
         dist_G(s.stdErr)
       );
@@ -52950,11 +53050,11 @@ function xs(t, e, n) {
     }
   };
 }
-function $s(t) {
+function Ns(t) {
   const e = {};
   return dist_be(t, ([n]) => e[n] = { name: n }), Object.values(e);
 }
-function Ns(t) {
+function Ps(t) {
   const e = {};
   return dist_be(t, ([n, r, s]) => {
     Object.hasOwn(e, n) || (e[n] = {
@@ -52966,29 +53066,29 @@ function Ns(t) {
 function dist_be(t, e) {
   ct(t, (n) => e(n.split(/\s+/)));
 }
-function Ps(t, e, n) {
-  return dist_g(["remote", "add", ...n, t, e]);
+function Ms(t, e, n) {
+  return d(["remote", "add", ...n, t, e]);
 }
-function Ms(t) {
+function Ds(t) {
   const e = ["remote"];
   return t && e.push("-v"), {
     commands: e,
     format: "utf-8",
-    parser: t ? Ns : $s
+    parser: t ? Ps : Ns
   };
-}
-function Ds(t) {
-  const e = [...t];
-  return e[0] !== "ls-remote" && e.unshift("ls-remote"), dist_g(e);
 }
 function Ls(t) {
   const e = [...t];
-  return e[0] !== "remote" && e.unshift("remote"), dist_g(e);
+  return e[0] !== "ls-remote" && e.unshift("ls-remote"), d(e);
 }
 function js(t) {
-  return dist_g(["remote", "remove", t]);
+  const e = [...t];
+  return e[0] !== "remote" && e.unshift("remote"), d(e);
 }
-function Bs(t = {}, e) {
+function Bs(t) {
+  return d(["remote", "remove", t]);
+}
+function Is(t = {}, e) {
   const n = dist_ue(t), r = ["stash", "list", ...n.commands, ...e], s = dist_ie(
     n.splitter,
     n.fields,
@@ -53000,31 +53100,31 @@ function Bs(t = {}, e) {
     parser: s
   };
 }
-function Is(t, e) {
+function Us(t, e) {
   return dist_Q(["add", t, e]);
 }
-function Us(t) {
+function Fs(t) {
   return dist_Q(["init", ...t]);
 }
 function dist_Q(t) {
   const e = [...t];
-  return e[0] !== "submodule" && e.unshift("submodule"), dist_g(e);
+  return e[0] !== "submodule" && e.unshift("submodule"), d(e);
 }
-function Fs(t) {
+function Gs(t) {
   return dist_Q(["update", ...t]);
 }
-class Gs {
+class zs {
   constructor(e, n) {
     this.all = e, this.latest = n;
   }
 }
-const zs = function(t, e = !1) {
+const qs = function(t, e = !1) {
   const n = t.split(`
-`).map(Ks).filter(Boolean);
+`).map(Ws).filter(Boolean);
   e || n.sort(function(s, o) {
     const i = s.split("."), a = o.split(".");
     if (i.length === 1 || a.length === 1)
-      return qs(dist_I(i[0]), dist_I(a[0]));
+      return Ks(dist_I(i[0]), dist_I(a[0]));
     for (let c = 0, h = Math.max(i.length, a.length); c < h; c++) {
       const w = Te(dist_I(i[c]), dist_I(a[c]));
       if (w)
@@ -53033,32 +53133,32 @@ const zs = function(t, e = !1) {
     return 0;
   });
   const r = e ? n[0] : [...n].reverse().find((s) => s.indexOf(".") >= 0);
-  return new Gs(n, r);
+  return new zs(n, r);
 };
-function qs(t, e) {
+function Ks(t, e) {
   const n = Number.isNaN(t), r = Number.isNaN(e);
   return n !== r ? n ? 1 : -1 : n ? Te(t, e) : 0;
 }
 function Te(t, e) {
   return t === e ? 0 : t > e ? 1 : -1;
 }
-function Ks(t) {
+function Ws(t) {
   return t.trim();
 }
 function dist_I(t) {
   return typeof t == "string" && parseInt(t.replace(/^\D+/g, ""), 10) || 0;
 }
-function Ws(t = []) {
+function Hs(t = []) {
   const e = t.some((n) => /^--sort=/.test(n));
   return {
     format: "utf-8",
     commands: ["tag", "-l", ...t],
     parser(n) {
-      return zs(n, e);
+      return qs(n, e);
     }
   };
 }
-function Hs(t) {
+function Vs(t) {
   return {
     format: "utf-8",
     commands: ["tag", t],
@@ -53067,7 +53167,7 @@ function Hs(t) {
     }
   };
 }
-function Vs(t, e) {
+function Ys(t, e) {
   return {
     format: "utf-8",
     commands: ["tag", "-a", "-m", e, t],
@@ -53076,33 +53176,33 @@ function Vs(t, e) {
     }
   };
 }
-function f(t, e) {
+function dist_f(t, e) {
   this._plugins = e, this._executor = new qn(
     t.baseDir,
-    new os(t.maxConcurrentProcesses),
+    new is(t.maxConcurrentProcesses),
     e
   ), this._trimmed = t.trimmed;
 }
-(f.prototype = Object.create(dist_pe.prototype)).constructor = f;
-f.prototype.customBinary = function(t) {
+(dist_f.prototype = Object.create(dist_pe.prototype)).constructor = dist_f;
+dist_f.prototype.customBinary = function(t) {
   return this._plugins.reconfigure("binary", t), this;
 };
-f.prototype.env = function(t, e) {
+dist_f.prototype.env = function(t, e) {
   return arguments.length === 1 && typeof t == "object" ? this._executor.env = t : (this._executor.env = this._executor.env || {})[t] = e, this;
 };
-f.prototype.stashList = function(t) {
+dist_f.prototype.stashList = function(t) {
   return this._runTask(
-    Bs(
+    Is(
       mt(arguments) || {},
       dist_V(t) && t || []
     ),
-    dist_u(arguments)
+    u(arguments)
   );
 };
-f.prototype.mv = function(t, e) {
-  return this._runTask(As(t, e), dist_u(arguments));
+dist_f.prototype.mv = function(t, e) {
+  return this._runTask(xs(t, e), u(arguments));
 };
-f.prototype.checkoutLatestTag = function(t) {
+dist_f.prototype.checkoutLatestTag = function(t) {
   var e = this;
   return this.pull(function() {
     e.tags(function(n, r) {
@@ -53110,83 +53210,83 @@ f.prototype.checkoutLatestTag = function(t) {
     });
   });
 };
-f.prototype.pull = function(t, e, n, r) {
+dist_f.prototype.pull = function(t, e, n, r) {
   return this._runTask(
-    xs(
+    $s(
       dist_y(t, p),
       dist_y(e, p),
       dist_m(arguments)
     ),
-    dist_u(arguments)
+    u(arguments)
   );
 };
-f.prototype.fetch = function(t, e) {
+dist_f.prototype.fetch = function(t, e) {
   return this._runTask(
-    Rs(
+    Cs(
       dist_y(t, p),
       dist_y(e, p),
       dist_m(arguments)
     ),
-    dist_u(arguments)
+    u(arguments)
   );
 };
-f.prototype.tags = function(t, e) {
+dist_f.prototype.tags = function(t, e) {
   return this._runTask(
-    Ws(dist_m(arguments)),
-    dist_u(arguments)
+    Hs(dist_m(arguments)),
+    u(arguments)
   );
 };
-f.prototype.rebase = function() {
+dist_f.prototype.rebase = function() {
   return this._runTask(
-    dist_g(["rebase", ...dist_m(arguments)]),
-    dist_u(arguments)
+    d(["rebase", ...dist_m(arguments)]),
+    u(arguments)
   );
 };
-f.prototype.reset = function(t) {
+dist_f.prototype.reset = function(t) {
   return this._runTask(
     Bn(In(t), dist_m(arguments)),
-    dist_u(arguments)
+    u(arguments)
   );
 };
-f.prototype.revert = function(t) {
-  const e = dist_u(arguments);
+dist_f.prototype.revert = function(t) {
+  const e = u(arguments);
   return typeof t != "string" ? this._runTask(b("Commit must be a string"), e) : this._runTask(
-    dist_g(["revert", ...dist_m(arguments, 0, !0), t]),
+    d(["revert", ...dist_m(arguments, 0, !0), t]),
     e
   );
 };
-f.prototype.addTag = function(t) {
-  const e = typeof t == "string" ? Hs(t) : b("Git.addTag requires a tag name");
-  return this._runTask(e, dist_u(arguments));
+dist_f.prototype.addTag = function(t) {
+  const e = typeof t == "string" ? Vs(t) : b("Git.addTag requires a tag name");
+  return this._runTask(e, u(arguments));
 };
-f.prototype.addAnnotatedTag = function(t, e) {
+dist_f.prototype.addAnnotatedTag = function(t, e) {
   return this._runTask(
-    Vs(t, e),
-    dist_u(arguments)
+    Ys(t, e),
+    u(arguments)
   );
 };
-f.prototype.deleteLocalBranch = function(t, e, n) {
+dist_f.prototype.deleteLocalBranch = function(t, e, n) {
+  return this._runTask(
+    Ts(t, typeof e == "boolean" ? e : !1),
+    u(arguments)
+  );
+};
+dist_f.prototype.deleteLocalBranches = function(t, e, n) {
   return this._runTask(
     bs(t, typeof e == "boolean" ? e : !1),
-    dist_u(arguments)
+    u(arguments)
   );
 };
-f.prototype.deleteLocalBranches = function(t, e, n) {
+dist_f.prototype.branch = function(t, e) {
   return this._runTask(
-    ws(t, typeof e == "boolean" ? e : !1),
-    dist_u(arguments)
+    ys(dist_m(arguments)),
+    u(arguments)
   );
 };
-f.prototype.branch = function(t, e) {
-  return this._runTask(
-    gs(dist_m(arguments)),
-    dist_u(arguments)
-  );
+dist_f.prototype.branchLocal = function(t) {
+  return this._runTask(ws(), u(arguments));
 };
-f.prototype.branchLocal = function(t) {
-  return this._runTask(ys(), dist_u(arguments));
-};
-f.prototype.raw = function(t) {
+dist_f.prototype.raw = function(t) {
   const e = !Array.isArray(t), n = [].slice.call(e ? arguments : t, 0);
   for (let s = 0; s < n.length && e; s++)
     if (!ot(n[s])) {
@@ -53194,136 +53294,136 @@ f.prototype.raw = function(t) {
       break;
     }
   n.push(...dist_m(arguments, 0, !0));
-  var r = dist_u(arguments);
-  return n.length ? this._runTask(dist_g(n, this._trimmed), r) : this._runTask(
+  var r = u(arguments);
+  return n.length ? this._runTask(d(n, this._trimmed), r) : this._runTask(
     b("Raw: must supply one or more command to execute"),
     r
   );
 };
-f.prototype.submoduleAdd = function(t, e, n) {
-  return this._runTask(Is(t, e), dist_u(arguments));
+dist_f.prototype.submoduleAdd = function(t, e, n) {
+  return this._runTask(Us(t, e), u(arguments));
 };
-f.prototype.submoduleUpdate = function(t, e) {
+dist_f.prototype.submoduleUpdate = function(t, e) {
+  return this._runTask(
+    Gs(dist_m(arguments, !0)),
+    u(arguments)
+  );
+};
+dist_f.prototype.submoduleInit = function(t, e) {
   return this._runTask(
     Fs(dist_m(arguments, !0)),
-    dist_u(arguments)
+    u(arguments)
   );
 };
-f.prototype.submoduleInit = function(t, e) {
-  return this._runTask(
-    Us(dist_m(arguments, !0)),
-    dist_u(arguments)
-  );
-};
-f.prototype.subModule = function(t, e) {
+dist_f.prototype.subModule = function(t, e) {
   return this._runTask(
     dist_Q(dist_m(arguments)),
-    dist_u(arguments)
+    u(arguments)
   );
 };
-f.prototype.listRemote = function() {
-  return this._runTask(
-    Ds(dist_m(arguments)),
-    dist_u(arguments)
-  );
-};
-f.prototype.addRemote = function(t, e, n) {
-  return this._runTask(
-    Ps(t, e, dist_m(arguments)),
-    dist_u(arguments)
-  );
-};
-f.prototype.removeRemote = function(t, e) {
-  return this._runTask(js(t), dist_u(arguments));
-};
-f.prototype.getRemotes = function(t, e) {
-  return this._runTask(Ms(t === !0), dist_u(arguments));
-};
-f.prototype.remote = function(t, e) {
+dist_f.prototype.listRemote = function() {
   return this._runTask(
     Ls(dist_m(arguments)),
-    dist_u(arguments)
+    u(arguments)
   );
 };
-f.prototype.tag = function(t, e) {
-  const n = dist_m(arguments);
-  return n[0] !== "tag" && n.unshift("tag"), this._runTask(dist_g(n), dist_u(arguments));
-};
-f.prototype.updateServerInfo = function(t) {
+dist_f.prototype.addRemote = function(t, e, n) {
   return this._runTask(
-    dist_g(["update-server-info"]),
-    dist_u(arguments)
+    Ms(t, e, dist_m(arguments)),
+    u(arguments)
   );
 };
-f.prototype.pushTags = function(t, e) {
-  const n = qr(
+dist_f.prototype.removeRemote = function(t, e) {
+  return this._runTask(Bs(t), u(arguments));
+};
+dist_f.prototype.getRemotes = function(t, e) {
+  return this._runTask(Ds(t === !0), u(arguments));
+};
+dist_f.prototype.remote = function(t, e) {
+  return this._runTask(
+    js(dist_m(arguments)),
+    u(arguments)
+  );
+};
+dist_f.prototype.tag = function(t, e) {
+  const n = dist_m(arguments);
+  return n[0] !== "tag" && n.unshift("tag"), this._runTask(d(n), u(arguments));
+};
+dist_f.prototype.updateServerInfo = function(t) {
+  return this._runTask(
+    d(["update-server-info"]),
+    u(arguments)
+  );
+};
+dist_f.prototype.pushTags = function(t, e) {
+  const n = Kr(
     { remote: dist_y(t, p) },
     dist_m(arguments)
   );
-  return this._runTask(n, dist_u(arguments));
+  return this._runTask(n, u(arguments));
 };
-f.prototype.rm = function(t) {
+dist_f.prototype.rm = function(t) {
   return this._runTask(
-    dist_g(["rm", "-f", ..._(t)]),
-    dist_u(arguments)
+    d(["rm", "-f", ..._(t)]),
+    u(arguments)
   );
 };
-f.prototype.rmKeepLocal = function(t) {
+dist_f.prototype.rmKeepLocal = function(t) {
   return this._runTask(
-    dist_g(["rm", "--cached", ..._(t)]),
-    dist_u(arguments)
+    d(["rm", "--cached", ..._(t)]),
+    u(arguments)
   );
 };
-f.prototype.catFile = function(t, e) {
+dist_f.prototype.catFile = function(t, e) {
   return this._catFile("utf-8", arguments);
 };
-f.prototype.binaryCatFile = function() {
+dist_f.prototype.binaryCatFile = function() {
   return this._catFile("buffer", arguments);
 };
-f.prototype._catFile = function(t, e) {
-  var n = dist_u(e), r = ["cat-file"], s = e[0];
+dist_f.prototype._catFile = function(t, e) {
+  var n = u(e), r = ["cat-file"], s = e[0];
   if (typeof s == "string")
     return this._runTask(
       b("Git.catFile: options must be supplied as an array of strings"),
       n
     );
   Array.isArray(s) && r.push.apply(r, s);
-  const o = t === "buffer" ? Kt(r) : dist_g(r);
+  const o = t === "buffer" ? Kt(r) : d(r);
   return this._runTask(o, n);
 };
-f.prototype.diff = function(t, e) {
+dist_f.prototype.diff = function(t, e) {
   const n = p(t) ? b(
     "git.diff: supplying options as a single string is no longer supported, switch to an array of strings"
-  ) : dist_g(["diff", ...dist_m(arguments)]);
-  return this._runTask(n, dist_u(arguments));
+  ) : d(["diff", ...dist_m(arguments)]);
+  return this._runTask(n, u(arguments));
 };
-f.prototype.diffSummary = function() {
+dist_f.prototype.diffSummary = function() {
   return this._runTask(
-    Tr(dist_m(arguments, 1)),
-    dist_u(arguments)
+    kr(dist_m(arguments, 1)),
+    u(arguments)
   );
 };
-f.prototype.applyPatch = function(t) {
-  const e = dist_z(t) ? is(_(t), dist_m([].slice.call(arguments, 1))) : b(
+dist_f.prototype.applyPatch = function(t) {
+  const e = dist_z(t) ? as(_(t), dist_m([].slice.call(arguments, 1))) : b(
     "git.applyPatch requires one or more string patches as the first argument"
   );
-  return this._runTask(e, dist_u(arguments));
+  return this._runTask(e, u(arguments));
 };
-f.prototype.revparse = function() {
+dist_f.prototype.revparse = function() {
   const t = ["rev-parse", ...dist_m(arguments, !0)];
   return this._runTask(
-    dist_g(t, !0),
-    dist_u(arguments)
+    d(t, !0),
+    u(arguments)
   );
 };
-f.prototype.clean = function(t, e, n) {
+dist_f.prototype.clean = function(t, e, n) {
   const r = yn(t), s = r && t.join("") || dist_y(t, p) || "", o = dist_m([].slice.call(arguments, r ? 1 : 0));
   return this._runTask(
     dn(s, o),
-    dist_u(arguments)
+    u(arguments)
   );
 };
-f.prototype.exec = function(t) {
+dist_f.prototype.exec = function(t) {
   const e = {
     commands: [],
     format: "utf-8",
@@ -53333,19 +53433,19 @@ f.prototype.exec = function(t) {
   };
   return this._runTask(e);
 };
-f.prototype.checkIgnore = function(t, e) {
+dist_f.prototype.checkIgnore = function(t, e) {
   return this._runTask(
-    Ts(_(dist_y(t, dist_z, []))),
-    dist_u(arguments)
+    ks(_(dist_y(t, dist_z, []))),
+    u(arguments)
   );
 };
-f.prototype.checkIsRepo = function(t, e) {
+dist_f.prototype.checkIsRepo = function(t, e) {
   return this._runTask(
     tn(dist_y(t, p)),
-    dist_u(arguments)
+    u(arguments)
   );
 };
-function Ys(t) {
+function Qs(t) {
   return t ? [{
     type: "spawn.before",
     action(r, s) {
@@ -53361,8 +53461,8 @@ function Ys(t) {
     }
   }] : void 0;
 }
-const Qs = dist_$("", "plugin:allowEnvironment");
-function Xs(t, e = !1) {
+const Xs = dist_$("", "plugin:allowEnvironment");
+function Js(t, e = !1) {
   const n = new Set(t.map((r) => r.toLowerCase().trim()));
   return {
     type: "spawn.options",
@@ -53379,7 +53479,7 @@ function Xs(t, e = !1) {
               "allowEnvironment",
               `Use of "${a}" is blocked by the environment guard - add it to the allowEnvironment option to permit it`
             );
-          Qs("removing ambient guarded environment variable %s", a), delete o[a];
+          Xs("removing ambient guarded environment variable %s", a), delete o[a];
         }
       }
       return {
@@ -53392,8 +53492,8 @@ function Xs(t, e = !1) {
     }
   };
 }
-const Js = dist_$("", "plugin:unsafe"), dist_ke = /* @__PURE__ */ new Set(["git_config_parameters"]), Pt = /* @__PURE__ */ new Set();
-function Zs({
+const Zs = dist_$("", "plugin:unsafe"), dist_ke = /* @__PURE__ */ new Set(["git_config_parameters"]), Pt = /* @__PURE__ */ new Set();
+function to({
   unsafe: t = {},
   allowConfig: e = [],
   allowEnvironment: n = [],
@@ -53409,24 +53509,24 @@ function Zs({
   return {
     type: "spawn.args",
     action(h, { env: w }) {
-      const T = Ae(...h), k = Re(w ?? {}, process.env), R = /* @__PURE__ */ new Set();
+      const T = Ae(...h), k = Le(w ?? {}, process.env), R = /* @__PURE__ */ new Set();
       for (const v of [...T.vulnerabilities, ...k.vulnerabilities]) {
         if (!c(v)) {
           if (!a(v))
             continue;
-          throw new x(void 0, "unsafe", to(v));
+          throw new x(void 0, "unsafe", eo(v));
         }
         v.configKey !== void 0 && R.add(v.configKey);
       }
       for (const { key: v } of [...T.config.write, ...k.config.write])
-        if (!(R.has(v) || Le(v) || s(v))) {
+        if (!(R.has(v) || Fe(v) || s(v))) {
           if (r)
             throw new x(
               void 0,
               "allowConfig",
               `Configuring "${v}" is not permitted without adding it to the allowConfig option`
             );
-          eo(v);
+          no(v);
         }
       return h;
     }
@@ -53435,16 +53535,16 @@ function Zs({
 function Mt(t, e = (n) => n) {
   return _(t ?? []).flatMap((n) => e(String(n ?? "").trim()) || []);
 }
-function to({ message: t, configKey: e, envKey: n }) {
+function eo({ message: t, configKey: e, envKey: n }) {
   return e !== void 0 ? `${t} or adding "${e}" to the allowConfig option` : n !== void 0 && !dist_ke.has(n) ? `${t} or adding "${n.toUpperCase()}" to the allowEnvironment option` : t;
 }
-function eo(t) {
-  Js("config key %s is not in the allowConfig list", t), !Pt.has(t) && (Pt.add(t), process.emitWarning(
+function no(t) {
+  Zs("config key %s is not in the allowConfig list", t), !Pt.has(t) && (Pt.add(t), process.emitWarning(
     `simple-git: configuration key "${t}" is not in the list of known-safe keys. Add it to the allowConfig option to keep using it, it will be blocked by default in the next major version.`,
     { code: "SIMPLE_GIT_UNLISTED_CONFIG" }
   ));
 }
-function no(t) {
+function ro(t) {
   const e = dist_F(t, "-c");
   return {
     type: "spawn.args",
@@ -53454,7 +53554,7 @@ function no(t) {
   };
 }
 const Dt = (0,promise_deferred_dist/* deferred */.yX)().promise;
-function ro({
+function so({
   onClose: t = !0,
   onExit: e = 50
 } = {}) {
@@ -53501,25 +53601,25 @@ function ro({
     }
   };
 }
-const dist_e = dist_$("", "plugin:binary"), so = "Invalid value supplied for custom binary, requires a single string or an array containing either one or two strings", oo = "Invalid value supplied for custom binary, restricted characters must be removed or supply the unsafe.allowUnsafeCustomBinary option", io = /^([a-z]:)?([a-z0-9/.\\_~-]+)$/i, ao = /^([a-z]:)?([a-z0-9._~-]+( [a-z0-9._~-]+)*)?([/\\][a-z0-9._~-]+( [a-z0-9._~-]+)*)+$/i;
-function uo(t, e) {
-  return !t || !(io.test(t) || e === 0 && ao.test(t));
+const dist_e = dist_$("", "plugin:binary"), oo = "Invalid value supplied for custom binary, requires a single string or an array containing either one or two strings", io = "Invalid value supplied for custom binary, restricted characters must be removed or supply the unsafe.allowUnsafeCustomBinary option", ao = /^([a-z]:)?([a-z0-9/.\\_~-]+)$/i, uo = /^([a-z]:)?([a-z0-9._~-]+( [a-z0-9._~-]+)*)?([/\\][a-z0-9._~-]+( [a-z0-9._~-]+)*)+$/i;
+function co(t, e) {
+  return !t || !(ao.test(t) || e === 0 && uo.test(t));
 }
 function Lt(t, e) {
   if (t.length < 1 || t.length > 2)
-    throw new x(void 0, "binary", so);
-  if (t.some(uo))
+    throw new x(void 0, "binary", oo);
+  if (t.some(co))
     if (e)
       dist_e("permitted unsafe binary %o", t);
     else
-      throw new x(void 0, "binary", oo);
+      throw new x(void 0, "binary", io);
   const [r, s] = t;
   return {
     binary: r,
     prefix: s
   };
 }
-function co(t, e = ["git"], n = !1) {
+function fo(t, e = ["git"], n = !1) {
   let r = Lt(_(e), n);
   t.on("binary", (s) => {
     r = Lt(_(s), n), dist_e.info("reconfiguring %o", r);
@@ -53535,7 +53635,7 @@ const dist_ve = {
     solution: void 0
   }
 };
-function fo(t) {
+function lo(t) {
   if (!t)
     return "UNKNOWN";
   for (const [e, { text: n }] of Object.entries(dist_ve))
@@ -53543,23 +53643,23 @@ function fo(t) {
       return e;
   return "UNKNOWN";
 }
-class lo extends dist_A {
+class ho extends dist_A {
   constructor(e = "") {
-    const n = fo(e);
+    const n = lo(e);
     super(void 0, dist_ve[n].solution?.replace("{message}", e) ?? e), this.reason = n;
   }
 }
-function ho(t) {
+function mo(t) {
   return !!(t.exitCode && t.stdErr.length);
 }
-function mo(t) {
+function po(t) {
   return Buffer.concat([...t.stdOut, ...t.stdErr]);
 }
-function po(t = !1, e = ho, n = mo) {
+function go(t = !1, e = mo, n = po) {
   return (r, s) => !t && r || !e(s) ? r : n(s);
 }
-function go(t, e) {
-  return t === 128 && e.startsWith("fatal:") ? new lo(e) : new dist_A(void 0, e);
+function yo(t, e) {
+  return t === 128 && e.startsWith("fatal:") ? new ho(e) : new dist_A(void 0, e);
 }
 function jt(t) {
   return {
@@ -53571,7 +53671,7 @@ function jt(t) {
         exitCode: n.exitCode
       });
       return Buffer.isBuffer(r) ? {
-        error: go(n.exitCode, r.toString("utf-8"))
+        error: yo(n.exitCode, r.toString("utf-8"))
       } : {
         error: r
       };
@@ -53579,7 +53679,7 @@ function jt(t) {
   };
 }
 const rt = dist_$("", "plugin:input");
-function yo(t) {
+function wo(t) {
   return {
     type: "spawn.after",
     action(e, { commands: n, input: r, spawned: { stdin: s } }) {
@@ -53594,7 +53694,7 @@ function yo(t) {
     }
   };
 }
-class wo {
+class bo {
   constructor() {
     this.plugins = /* @__PURE__ */ new Set(), this.events = new external_node_events_.EventEmitter();
   }
@@ -53605,14 +53705,14 @@ class wo {
     this.events.emit(e, n);
   }
   append(e, n) {
-    const r = dist_O(this.plugins, { type: e, action: n });
+    const r = C(this.plugins, { type: e, action: n });
     return () => this.plugins.delete(r);
   }
   add(e) {
     const n = [];
     return _(e).forEach(
       (r) => {
-        r && this.plugins.add(dist_O(n, r));
+        r && this.plugins.add(C(n, r));
       }
     ), () => {
       n.forEach((r) => {
@@ -53628,7 +53728,7 @@ class wo {
     return s;
   }
 }
-function bo(t) {
+function To(t) {
   const e = "--progress", n = ["checkout", "clone", "fetch", "pull", "push"];
   return [{
     type: "spawn.args",
@@ -53642,19 +53742,19 @@ function bo(t) {
         const c = /^([\s\S]+?):\s*(\d+)% \((\d+)\/(\d+)\)/.exec(a.toString("utf8"));
         c && t({
           method: i.method,
-          stage: To(c[1]),
-          progress: d(c[2]),
-          processed: d(c[3]),
-          total: d(c[4])
+          stage: ko(c[1]),
+          progress: dist_g(c[2]),
+          processed: dist_g(c[3]),
+          total: dist_g(c[4])
         });
       });
     }
   }];
 }
-function To(t) {
+function ko(t) {
   return String(t.toLowerCase().split(" ", 1)) || "unknown";
 }
-function ko(t) {
+function _o(t) {
   const e = We(t, ["uid", "gid"]);
   return {
     type: "spawn.options",
@@ -53663,7 +53763,7 @@ function ko(t) {
     }
   };
 }
-function _o() {
+function vo() {
   return {
     type: "spawn.args",
     action(t) {
@@ -53690,7 +53790,7 @@ function _o() {
     }
   };
 }
-function vo({
+function Eo({
   block: t,
   stdErr: e = !0,
   stdOut: n = !0
@@ -53713,8 +53813,8 @@ function vo({
       }
     };
 }
-const No = (t, e) => {
-  const n = new wo(), r = Xe(
+const Po = (t, e) => {
+  const n = new bo(), r = Xe(
     t && (typeof t == "string" ? { baseDir: t } : t) || {},
     e
   );
@@ -53723,16 +53823,16 @@ const No = (t, e) => {
       r,
       "Cannot use simple-git on a directory that does not exist"
     );
-  return Array.isArray(r.config) && n.add(no(r.config)), n.add(
-    Zs({
+  return Array.isArray(r.config) && n.add(ro(r.config)), n.add(
+    to({
       unsafe: r.unsafe,
       allowConfig: r.allowConfig,
       allowEnvironment: r.allowEnvironment,
       strict: r.strict === !0
     })
-  ), n.add(ro(r.completion)), r.abort && n.add(Ys(r.abort)), r.progress && n.add(bo(r.progress)), r.timeout && n.add(vo(r.timeout)), r.spawnOptions && n.add(ko(r.spawnOptions)), n.add(_o()), n.add(yo(r.input)), n.add(jt(po(!0))), r.errors && n.add(jt(r.errors)), co(n, r.binary, r.unsafe?.allowUnsafeCustomBinary), n.add(
-    Xs(r.allowEnvironment ?? [], r.unsafe?.allowAbbreviatedOptions)
-  ), new f(r, n);
+  ), n.add(so(r.completion)), r.abort && n.add(Qs(r.abort)), r.progress && n.add(To(r.progress)), r.timeout && n.add(Eo(r.timeout)), r.spawnOptions && n.add(_o(r.spawnOptions)), n.add(vo()), n.add(wo(r.input)), n.add(jt(go(!0))), r.errors && n.add(jt(r.errors)), fo(n, r.binary, r.unsafe?.allowUnsafeCustomBinary), n.add(
+    Js(r.allowEnvironment ?? [], r.unsafe?.allowAbbreviatedOptions)
+  ), new dist_f(r, n);
 };
 
 //# sourceMappingURL=index.mjs.map
@@ -53790,7 +53890,7 @@ async function getFileFromDefaultBranch(git, filePath, defaultBranch) {
         throw new Error(`Failed to fetch ${filePath} from default branch`);
     }
 }
-const createGit = () => No();
+const createGit = () => Po();
 
 // EXTERNAL MODULE: ./node_modules/mixin-deep/index.js
 var mixin_deep = __nccwpck_require__(6141);
